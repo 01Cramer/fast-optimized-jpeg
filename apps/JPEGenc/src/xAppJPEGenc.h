@@ -11,7 +11,6 @@
 #include "xSeqYUV.h"
 #include "xPicYUV.h"
 #include "xJPEG_CodecSimple.h"
-#include "xJPEG_CodecTurbo.h"
 #include "xJPEG_Encoder.h"
 #include "xMiscUtilsCORE.h"
 
