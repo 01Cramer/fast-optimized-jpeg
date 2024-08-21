@@ -41,6 +41,7 @@ protected:
   xQuantizerSet     m_QuantAux;
   xEntropyEncoder   m_EntropyEnc;
   xEntropyEstimator m_EntropyEst;
+  xHuffConvertedTable m_HuffConvTable[xJPEG_Constants::c_MaxHuffTabs];
  
   //Buffers
   xPicYUV* m_PicYCbCr444 = nullptr;
@@ -54,6 +55,10 @@ protected:
   xPicYUV m_PicRec;
 
   xByteBuffer m_EntropyBuffer;
+
+  //Huffman Tables 
+  uint16 m_SymbolCountLumaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
+  uint16 m_SymbolCountChromaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
 
   //Profiling
   tDuration  m_TotalTransformTime = (tDuration)0;
@@ -106,6 +111,8 @@ protected:
   void xHuffEncPic(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[]);
   void xHuffEncSlc(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast);
   void xHuffEncMCU(const int16* CoeffsScanV[], int32 MCU_Idx);
+
+  void xCountSymbolOccurrences(const int16* CoeffsScanV[]);
 };
 
 //=====================================================================================================================================================================================

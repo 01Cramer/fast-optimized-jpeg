@@ -231,7 +231,20 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
   
   tTimePoint TP4 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
+  //m_HuffConvTable[0].initializeTables(xJPEG_Constants::c_HuffCodeDefaultLumaDC, xJPEG_Constants::c_HuffLenDefaultLumaDC, xJFIF::xHuffTable::eHuffClass::DC);
+  //m_HuffConvTable[1].initializeTables(xJPEG_Constants::c_HuffCodeDefaultChromaDC, xJPEG_Constants::c_HuffLenDefaultChromaDC, xJFIF::xHuffTable::eHuffClass::DC);
+  //m_HuffConvTable[2].initializeTables(xJPEG_Constants::c_HuffCodeDefaultLumaAC, xJPEG_Constants::c_HuffLenDefaultLumaAC, xJFIF::xHuffTable::eHuffClass::AC);
+  //m_HuffConvTable[3].initializeTables(xJPEG_Constants::c_HuffCodeDefaultChromaAC, xJPEG_Constants::c_HuffLenDefaultChromaAC, xJFIF::xHuffTable::eHuffClass::AC);
+
+
+  //xCountSymbolOccurrences(m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
+
   xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
+
+  //m_HuffConvTable[0].clearTables();
+  //m_HuffConvTable[1].clearTables();
+  //m_HuffConvTable[2].clearTables();
+  //m_HuffConvTable[3].clearTables();
 
   tTimePoint TP5 = m_GatherTimeStats ? tClock::now() : tTimePoint();
   
@@ -684,6 +697,10 @@ void xAdvancedEncoder::xHuffEncMCU(const int16* CoeffsScanV[], int32 MCU_Idx)
       }
     }
   }
+}
+void xAdvancedEncoder::xCountSymbolOccurrences(const int16* CoeffsScanV[])
+{
+  //TODO
 }
 
 //=====================================================================================================================================================================================

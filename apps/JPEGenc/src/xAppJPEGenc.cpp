@@ -24,7 +24,7 @@ void xAppJPEG::registerCmdParams()
   m_CfgParser.addCmdParm("ps" , "PictureSize"   , "", "PictureSize"   );
   m_CfgParser.addCmdParm("pw" , "PictureWidth"  , "", "PictureWidth"  );
   m_CfgParser.addCmdParm("ph" , "PictureHeight" , "", "PictureHeight" );
-  m_CfgParser.addCmdParm("ph" , "PictureType"   , "", "PictureType"   );
+  m_CfgParser.addCmdParm("pt" , "PictureType"   , "", "PictureType"   );
   m_CfgParser.addCmdParm("bd" , "BitDepth"      , "", "BitDepth"      );
   m_CfgParser.addCmdParm("cf" , "ChromaFormat"  , "", "ChromaFormat"  );
   m_CfgParser.addCmdParm("fr" , "FrameRate"     , "", "FrameRate"     );

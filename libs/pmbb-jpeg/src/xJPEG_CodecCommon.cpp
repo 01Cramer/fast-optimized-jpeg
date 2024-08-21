@@ -28,7 +28,7 @@ void xCodecCommon::initCodecCommon(int32V2 PictureSize, eCrF ChromaFormat)
   for(int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
   {
     m_Log2MCUsWidth [CmpIdx] = c_L2BS + m_SampFactorHor[CmpIdx] - 1;
-    m_Log2MCUsHeight[CmpIdx] = c_L2BS + m_SampFactorVer[CmpIdx] - 1;
+    m_Log2MCUsHeight[CmpIdx] = c_L2BS + m_SampFactorVer[CmpIdx] - 1; //POSSIBLE ERROR in  case eCrF::CF422
 
     m_CmpWidth      [CmpIdx] = m_PictureWidth  >> m_ShiftHor[CmpIdx];
     m_CmpHeight     [CmpIdx] = m_PictureHeight >> m_ShiftHor[CmpIdx];

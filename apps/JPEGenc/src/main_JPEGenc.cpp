@@ -68,7 +68,7 @@ Usage:
  -roc  OptimizeChroma     Apply RDOQ to chroma blocks (default 1) [optional]
  -rpz  ProcessZeroCoeffs  Try optimize coeffs initially quantized to 0 (default 0) [optional]
  -rnp  NumBlockOptPasses  Number of optimization passes over one block (default 1) [optional]
- -qtl  QuantTabLayout     Select quantizxation table layout used during encoding:
+ -qtl  QuantTabLayout     Select quantization table layout used during encoding:
                           [0 = default (RFC2435), 1 = flat, 2 = semi-flat] (default 0) [optional]
 
  -v    VerboseLevel       Verbose level (optional, default=1)
@@ -76,7 +76,7 @@ Usage:
 
 
 Example:
--i "Poznan_Street_00_1920x1088_tex_cam03.yuv" -dx 1920 -dy 1088 -o "Poznan_Street_00_1920x1088_tex_cam03_simple.mjpeg"  -r "Poznan_Street_00_1920x1088_tex_cam03_simple.yuv" -q 80 -ri 1080
+-i "Poznan_Street_00_1920x1088_tex_cam03.yuv" -pw 1920 -ph 1088 -o "Poznan_Street_00_1920x1088_tex_cam03_simple.mjpeg"  -r "Poznan_Street_00_1920x1088_tex_cam03_simple.yuv" -q 80 -ri 1080
 
 ==============================================================================================================
 )PMBBRAWSTRING";

@@ -68,6 +68,92 @@ int32 xHuffCommon::xFillTmpCodes(uint32* Codes, const uint8* Lenghts, int32 /*Nu
   }
   return true;
 }
+//=============================================================================================================================================================================
+// xHuffConvertedTable
+//=====================================================================================================================================================================================
+void xHuffConvertedTable::initializeTables(const uint16* codeTable, const uint8* lengthTable, xJFIF::xHuffTable::eHuffClass isAC)
+{
+  int32 maxSymbol = (int8)isAC ? 255 : 15;
+
+  for (int32 i = 0; i <= maxSymbol; ++i) {
+    int32 length = lengthTable[i];
+
+    if (length > 0 && length <= maxSymbol + 1){
+      m_HuffLen[length - 1]++;
+    }
+  }
+
+  int32 NumLengths = 0;
+
+  for (int32 i = 0; i < m_HuffLen.size(); ++i) {
+    NumLengths+= m_HuffLen[i];
+    fmt::print("m_HuffLen[{}] = {}\n", i, m_HuffLen[i]);
+  }
+
+  if (!(int8)isAC) {
+
+    std::vector<std::pair<uint16, size_t>> valueIndexPairs(NumLengths);
+
+    for (size_t i = 0; i < NumLengths; ++i) {
+      valueIndexPairs[i] = { codeTable[i], i };
+    }
+
+    std::sort(valueIndexPairs.begin(), valueIndexPairs.end(),
+      [](const std::pair<uint16_t, size_t>& a, const std::pair<uint16_t, size_t>& b) {
+        return a.first < b.first;
+      });
+
+    m_HuffCode.clear();
+    for (const auto& pair : valueIndexPairs) {
+      m_HuffCode.push_back(static_cast<byte>(pair.second));
+    }
+
+    for (int32 i = 0; i < m_HuffCode.size(); ++i) {
+      fmt::print("m_HuffCode[{}] = {:#04X}\n", i, m_HuffCode[i]);
+    }
+  }
+  else {
+    std::vector<std::pair<uint16, size_t>> valueIndexPairs(256);
+
+    for (size_t i = 0; i < 256; ++i) {
+      valueIndexPairs[i] = { codeTable[i], i };
+    }
+
+    std::sort(valueIndexPairs.begin(), valueIndexPairs.end(),
+      [](const std::pair<uint16_t, size_t>& a, const std::pair<uint16_t, size_t>& b) {
+        if (a.first == 0 && b.first == 0) {
+          return a.second < b.second; // Sort by index so that the first zero comes before other zeros
+        }
+        else if (a.first == 0) {
+          return false; 
+        }
+        else if (b.first == 0) {
+          return true; 
+        }
+        else {
+          return a.first < b.first; // standard comparison for non-zero values
+        }
+      });
+
+
+    m_HuffCode.clear();
+
+    int count = 0;
+    m_HuffCode.push_back(static_cast<byte>(valueIndexPairs[NumLengths - 1].second));
+    for (const auto& pair : valueIndexPairs) {
+      if (count >= NumLengths - 1) {
+        break; 
+      }
+      m_HuffCode.push_back(static_cast<byte>(pair.second));
+      ++count; 
+    }
+
+    for (int32 i = 0; i < m_HuffCode.size(); ++i) {
+      fmt::print("m_HuffCode[{}] = {:#04X}\n", i, m_HuffCode[i]);
+    }
+
+  }
+}
 
 //=============================================================================================================================================================================
 // xHuffDecoder

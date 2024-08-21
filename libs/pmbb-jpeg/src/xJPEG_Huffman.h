@@ -25,6 +25,21 @@ protected:
 
 //=====================================================================================================================================================================================
 
+class xHuffConvertedTable {
+private:
+  xJFIF::tByteV m_HuffCode;
+  xJFIF::xHuffTable::tCodeL m_HuffLen = {0};
+
+public:
+  void initializeTables(const uint16* codeTable, const uint8* lengthTable, xJFIF::xHuffTable::eHuffClass isAC); 
+  void clearTables() {
+    m_HuffCode.clear();
+    m_HuffLen.fill(0);
+  }
+};
+
+//=====================================================================================================================================================================================
+
 class xHuffDecoder : public xHuffCommon
 {
 protected:
