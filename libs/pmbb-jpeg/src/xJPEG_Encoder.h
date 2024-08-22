@@ -56,10 +56,6 @@ protected:
 
   xByteBuffer m_EntropyBuffer;
 
-  //Huffman Tables 
-  uint16 m_SymbolCountLumaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
-  uint16 m_SymbolCountChromaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
-
   //Profiling
   tDuration  m_TotalTransformTime = (tDuration)0;
   tDuration  m_TotalQuantScanTime = (tDuration)0;
@@ -113,6 +109,7 @@ protected:
   void xHuffEncMCU(const int16* CoeffsScanV[], int32 MCU_Idx);
 
   void xCountSymbolOccurrences(const int16* CoeffsScanV[]);
+  void xCountSymbolOccurrencesMCU(const int16* CoeffsScanV[], int32 MCU_Idx);
 };
 
 //=====================================================================================================================================================================================

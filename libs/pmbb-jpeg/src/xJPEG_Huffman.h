@@ -233,5 +233,28 @@ public:
 };
 
 //=====================================================================================================================================================================================
+struct HuffmanNode {
+  uint32 symbol;
+  uint32 frequency;
+  HuffmanNode* left;
+  HuffmanNode* right;
+
+  HuffmanNode(uint32_t sym, uint32_t freq) : symbol(sym), frequency(freq), left(nullptr), right(nullptr) {}
+
+  bool operator>(const HuffmanNode& other) const {
+    return frequency > other.frequency;
+  }
+};
+
+
+
+
+
+
+
+
+
+
+//=====================================================================================================================================================================================
 
 } //end of namespace PMBB::JPEG

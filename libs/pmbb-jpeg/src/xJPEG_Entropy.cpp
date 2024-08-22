@@ -140,6 +140,12 @@ void xEntropyEncoder::StartSlice(xByteBuffer* ByteBuffer)
   m_Bitstream.bindByteBuffer(ByteBuffer);
   m_Bitstream.init();
 }
+void xEntropyEncoder::CountSymbolStartSlice()
+{
+  xResetLastDC();
+  std::memset(m_SymbolCountDC, 0, sizeof(m_SymbolCountDC));
+  std::memset(m_SymbolCountAC, 0, sizeof(m_SymbolCountAC));
+}
 void xEntropyEncoder::FinishSlice()
 {
   m_Bitstream.writeAlign(1);
@@ -187,7 +193,75 @@ void xEntropyEncoder::EncodeBlock(const int16* ScanCoeff, eCmp Cmp, int32 HuffTa
   //If the last coef(s) were zero, emit an end-of-block code
   if (LastNonZero < 63) { HE->writeEOB(&m_Bitstream); }
 }
+void xEntropyEncoder::CountSymbolBlock(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC)
+{
 
+  //DC coefficient
+  int32 DC = ScanCoeff[0];
+  int32 DeltaDC = DC - (int32)m_LastDC[(int32)Cmp];
+  m_LastDC[(int32)Cmp] = (int16)DC;
+
+  int32 SignMaskDC = DeltaDC >> 31;                       // make a mask of the sign bit
+  int32 AbsDeltaDC = (DeltaDC ^ SignMaskDC) - SignMaskDC; // toggle the bits and add one if value is negative
+  int32 NumBitsDC = xNumBits(AbsDeltaDC);
+
+  m_SymbolCountDC[HuffTableIdDC][NumBitsDC]++;
+
+  //AC coefficients
+  int32 LastNonZero = findLastNonZero(ScanCoeff);
+  int32 RunLength = 0;
+  for (int32 i = 1; i <= LastNonZero; i++)
+  {
+    int32 AC = ScanCoeff[i];
+
+    //nothing to encode
+    if (AC == 0) { RunLength++; continue; }
+
+    while (RunLength > 15) { m_SymbolCountAC[HuffTableIdAC][0xF0]++; RunLength -= 16; }
+
+    int32 SignMaskAC = AC >> 31;                       // make a mask of the sign bit
+    int32 AbsAC = (AC ^ SignMaskAC) - SignMaskAC; // toggle the bits and add one if value is negative
+    int32 NumBitsAC = xNumBits(AbsAC);
+    int32 CodeAC = (RunLength << 4) + NumBitsAC;
+    m_SymbolCountAC[HuffTableIdAC][CodeAC]++;
+
+    //reset run length
+    RunLength = 0;
+  }
+  if (LastNonZero < 63) { m_SymbolCountAC[HuffTableIdAC][0x00]++; }
+}
+void  xEntropyEncoder::PrintSymbolStats() {
+  fmt::print("Luma DC:\n");
+  for (int i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsDC; ++i) {
+    fmt::print("{:5} ", m_SymbolCountDC[0][i]);
+  }
+  fmt::print("\n\n");
+
+  fmt::print("Chroma DC:\n");
+  for (int i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsDC; ++i) {
+    fmt::print("{:5} ", m_SymbolCountDC[1][i]);
+  }
+  fmt::print("\n\n");
+
+  fmt::print("Luma AC:\n");
+  for (int i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC; ++i) {
+    fmt::print("{:5} ", m_SymbolCountAC[0][i]);
+    if ((i + 1) % 16 == 0) {
+      fmt::print("\n");
+    }
+  }
+  fmt::print("\n");
+
+  fmt::print("Chroma AC:\n");
+  for (int i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC; ++i) {
+    fmt::print("{:5} ", m_SymbolCountAC[1][i]);
+    if ((i + 1) % 16 == 0) {
+      fmt::print("\n");
+    }
+  }
+  fmt::print("\n");
+
+}
 //=====================================================================================================================================================================================
 
 void xEntropyEncoderDefault::StartSlice(xByteBuffer* ByteBuffer)

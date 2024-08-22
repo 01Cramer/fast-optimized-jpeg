@@ -237,7 +237,8 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
   //m_HuffConvTable[3].initializeTables(xJPEG_Constants::c_HuffCodeDefaultChromaAC, xJPEG_Constants::c_HuffLenDefaultChromaAC, xJFIF::xHuffTable::eHuffClass::AC);
 
 
-  //xCountSymbolOccurrences(m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
+  xCountSymbolOccurrences(m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
+
 
   xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
 
@@ -700,7 +701,57 @@ void xAdvancedEncoder::xHuffEncMCU(const int16* CoeffsScanV[], int32 MCU_Idx)
 }
 void xAdvancedEncoder::xCountSymbolOccurrences(const int16* CoeffsScanV[])
 {
-  //TODO
+  if (m_RestartInterval == 0) 
+  {
+    m_EntropyEnc.CountSymbolStartSlice();
+
+    //loop over MCUs
+    for (int32 MCU_Idx = 0; MCU_Idx <= m_NumMCUsInArea - 1; MCU_Idx++)
+    {
+      xCountSymbolOccurrencesMCU(CoeffsScanV, MCU_Idx);
+    }
+
+    m_EntropyEnc.PrintSymbolStats();
+  }
+  else //divide picture into independent slices
+  {
+    m_EntropyEnc.CountSymbolStartSlice();
+
+    for (int32 SliceIdx = 0, MCU_IdxFirst = 0; MCU_IdxFirst < m_NumMCUsInArea; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
+    {
+      int32 MCU_IdxLast = xMin(m_NumMCUsInArea, MCU_IdxFirst + m_RestartInterval) - 1;
+
+      //loop over MCUs
+      for (int32 MCU_Idx = MCU_IdxFirst; MCU_Idx <= MCU_IdxLast; MCU_Idx++)
+      {
+        xCountSymbolOccurrencesMCU(CoeffsScanV, MCU_Idx);
+      }
+    }
+
+    m_EntropyEnc.PrintSymbolStats();
+  } 
+}
+
+void xAdvancedEncoder::xCountSymbolOccurrencesMCU(const int16* CoeffsScanV[], int32 MCU_Idx)
+{
+  //estimate blocks
+  for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
+  {
+    int32 HuffTabIdDC = m_SOS.getHuffTableIdDC(eCmp(CmpIdx));
+    int32 HuffTabIdAC = m_SOS.getHuffTableIdAC(eCmp(CmpIdx));
+
+    int32 BlockIdx = MCU_Idx * m_SampFactorVer[CmpIdx] * m_SampFactorHor[CmpIdx];
+    for (int32 V = 0; V < m_SampFactorVer[CmpIdx]; V++)
+    {
+      for (int32 H = 0; H < m_SampFactorHor[CmpIdx]; H++)
+      {
+        const int32 CoeffScanOffset = BlockIdx << xJPEG_Constants::c_Log2BlockArea;
+        m_EntropyEnc.CountSymbolBlock(CoeffsScanV[CmpIdx] + CoeffScanOffset, eCmp(CmpIdx), HuffTabIdDC, HuffTabIdAC);
+        BlockIdx++;
+      }
+    }
+  }
+
 }
 
 //=====================================================================================================================================================================================

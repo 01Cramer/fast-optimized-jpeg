@@ -71,6 +71,10 @@ protected:
   xHuffEncoderAC*  m_HuffEncoderAC[xJPEG_Constants::c_MaxHuffTabs];
   xBitstreamWriter m_Bitstream;
 
+  //Symbol count tables 
+  uint32 m_SymbolCountDC[2][xJPEG_Constants::c_MaxNumCodeSymbolsDC]; //2 - luma nad chroma
+  uint32 m_SymbolCountAC[2][xJPEG_Constants::c_MaxNumCodeSymbolsAC]; //2 - luma nad chroma
+
 public:
   xEntropyEncoder () { memset(m_HuffEncoderDC, 0, sizeof(m_HuffEncoderDC)); memset(m_HuffEncoderAC, 0, sizeof(m_HuffEncoderAC)); }
   ~xEntropyEncoder() { UnInit(); }
@@ -80,6 +84,9 @@ public:
   void  StartSlice (xByteBuffer* ByteBuffer);
   void  FinishSlice();
   void  EncodeBlock(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC);
+  void  CountSymbolStartSlice();
+  void  CountSymbolBlock(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC);
+  void  PrintSymbolStats();
 };
 
 //=====================================================================================================================================================================================
