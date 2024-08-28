@@ -42,6 +42,7 @@ protected:
   xEntropyEncoder   m_EntropyEnc;
   xEntropyEstimator m_EntropyEst;
   xHuffConvertedTable m_HuffConvTable[xJPEG_Constants::c_MaxHuffTabs];
+  xHuffGeneratedTable m_HuffGenTable;
  
   //Buffers
   xPicYUV* m_PicYCbCr444 = nullptr;

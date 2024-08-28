@@ -110,8 +110,8 @@ void xAdvancedEncoder::encode(const xPicYUV* InputPicture, xByteBuffer* OutputBu
   if(m_EmitQuantTabs  ) { xJFIF::WriteDQT(OutputBuffer, m_QT); }
   if(m_RestartInterval) { xJFIF::WriteDRI(OutputBuffer, m_RestartInterval); }
   xJFIF::WriteSOF0(OutputBuffer, m_SOF0);
-  if(m_EmitHuffTabs   ) { xJFIF::WriteDHT(OutputBuffer, m_HT); }
-  xJFIF::WriteSOS (OutputBuffer, m_SOS);
+  //if(m_EmitHuffTabs   ) { xJFIF::WriteDHT(OutputBuffer, m_HT); }
+  //xJFIF::WriteSOS (OutputBuffer, m_SOS);
   xEncodePicture(OutputBuffer, InputPicture);
   xJFIF::WriteEOI(OutputBuffer);
 }
@@ -231,6 +231,10 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
   
   tTimePoint TP4 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
+  for (int i = 0; i < 4; i++) {
+    m_HuffConvTable[i].clearTables();
+  }
+
   //m_HuffConvTable[0].initializeTables(xJPEG_Constants::c_HuffCodeDefaultLumaDC, xJPEG_Constants::c_HuffLenDefaultLumaDC, xJFIF::xHuffTable::eHuffClass::DC);
   //m_HuffConvTable[1].initializeTables(xJPEG_Constants::c_HuffCodeDefaultChromaDC, xJPEG_Constants::c_HuffLenDefaultChromaDC, xJFIF::xHuffTable::eHuffClass::DC);
   //m_HuffConvTable[2].initializeTables(xJPEG_Constants::c_HuffCodeDefaultLumaAC, xJPEG_Constants::c_HuffLenDefaultLumaAC, xJFIF::xHuffTable::eHuffClass::AC);
@@ -239,13 +243,37 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
 
   xCountSymbolOccurrences(m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
 
+  m_HuffGenTable.zeroTables();
+
+  m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountLumaDC(), xJPEG_Constants::c_MaxNumCodeSymbolsDC, 0, 0); // Luma DC
+  m_HuffConvTable[0].initializeTables(m_HuffGenTable.getHuffLenLumaDC(), xJFIF::xHuffTable::eHuffClass::DC);
+  m_HuffGenTable.deleteHuffmanNodes();
+  m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountLumaAC(), xJPEG_Constants::c_MaxNumCodeSymbolsAC, 1, 0); // Luma AC
+  m_HuffConvTable[1].initializeTables(m_HuffGenTable.getHuffLenLumaAC(), xJFIF::xHuffTable::eHuffClass::AC);
+  m_HuffGenTable.deleteHuffmanNodes();
+  m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountChromaDC(), xJPEG_Constants::c_MaxNumCodeSymbolsDC, 0, 1); // Chroma DC
+  m_HuffConvTable[2].initializeTables(m_HuffGenTable.getHuffLenChromaDC(), xJFIF::xHuffTable::eHuffClass::DC);
+  m_HuffGenTable.deleteHuffmanNodes();
+  m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountChromaAC(), xJPEG_Constants::c_MaxNumCodeSymbolsAC, 1, 1); // Chroma AC
+  m_HuffConvTable[3].initializeTables(m_HuffGenTable.getHuffLenChromaAC(), xJFIF::xHuffTable::eHuffClass::AC);
+  m_HuffGenTable.deleteHuffmanNodes();
+
+  //m_HuffGenTable.PrintHuffmanLenTables();
+
+  //m_HT[0].InitCustom(m_HuffConvTable[0].getHuffCode(), m_HuffConvTable[0].getHuffLen()); // Luma DC
+  //m_HT[1].InitCustom(m_HuffConvTable[1].getHuffCode(), m_HuffConvTable[1].getHuffLen()); // Luma AC
+  //m_HT[2].InitCustom(m_HuffConvTable[2].getHuffCode(), m_HuffConvTable[2].getHuffLen()); // Chroma DC
+  //m_HT[3].InitCustom(m_HuffConvTable[3].getHuffCode(), m_HuffConvTable[3].getHuffLen()); // Chroma AC
+
+  //init toolbox
+  //m_EntropyEnc.Init(m_HT);
+  //m_EntropyEst.Init(m_HT);
+
+  if (m_EmitHuffTabs) { xJFIF::WriteDHT(Buffer, m_HT); }
+  xJFIF::WriteSOS(Buffer, m_SOS);
 
   xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
 
-  //m_HuffConvTable[0].clearTables();
-  //m_HuffConvTable[1].clearTables();
-  //m_HuffConvTable[2].clearTables();
-  //m_HuffConvTable[3].clearTables();
 
   tTimePoint TP5 = m_GatherTimeStats ? tClock::now() : tTimePoint();
   
@@ -711,7 +739,7 @@ void xAdvancedEncoder::xCountSymbolOccurrences(const int16* CoeffsScanV[])
       xCountSymbolOccurrencesMCU(CoeffsScanV, MCU_Idx);
     }
 
-    m_EntropyEnc.PrintSymbolStats();
+    //m_EntropyEnc.PrintSymbolStats();
   }
   else //divide picture into independent slices
   {

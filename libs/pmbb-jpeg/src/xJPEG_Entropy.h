@@ -87,6 +87,20 @@ public:
   void  CountSymbolStartSlice();
   void  CountSymbolBlock(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC);
   void  PrintSymbolStats();
+
+  //Getters
+  const uint32* GetSymbolCountLumaDC() const {
+    return &m_SymbolCountDC[0][0];
+  }
+  const uint32* GetSymbolCountChromaDC() const {
+    return &m_SymbolCountDC[1][0];
+  }
+  const uint32* GetSymbolCountLumaAC() const {
+    return &m_SymbolCountAC[0][0];
+  }
+  const uint32* GetSymbolCountChromaAC() const {
+    return &m_SymbolCountAC[1][0];
+  }
 };
 
 //=====================================================================================================================================================================================

@@ -228,6 +228,11 @@ void xJFIF::xHuffTable::InitDefault(uint8 Idx, eHuffClass Class, eCmp Cmp)
     }
   }
 }
+void xJFIF::xHuffTable::InitCustom(const xJFIF::tByteV& HuffCode, const xJFIF::xHuffTable::tCodeL& HuffLen)
+{
+  m_CodeLengths = HuffLen;
+  m_CodeSymbols = HuffCode;
+}
 bool xJFIF::xHuffTable::Validate() const
 {
   return true;

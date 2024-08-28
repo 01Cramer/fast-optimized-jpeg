@@ -31,10 +31,16 @@ private:
   xJFIF::xHuffTable::tCodeL m_HuffLen = {0};
 
 public:
-  void initializeTables(const uint16* codeTable, const uint8* lengthTable, xJFIF::xHuffTable::eHuffClass isAC); 
+  void initializeTables(const uint8* lengthTable, xJFIF::xHuffTable::eHuffClass isAC); 
   void clearTables() {
     m_HuffCode.clear();
     m_HuffLen.fill(0);
+  }
+  const xJFIF::tByteV& getHuffCode() const {
+    return m_HuffCode;
+  }
+  const xJFIF::xHuffTable::tCodeL& getHuffLen() const {
+    return m_HuffLen;
   }
 };
 
@@ -234,26 +240,50 @@ public:
 
 //=====================================================================================================================================================================================
 struct HuffmanNode {
-  uint32 symbol;
-  uint32 frequency;
+  int32 symbol;
+  uint64 frequency;
   HuffmanNode* left;
   HuffmanNode* right;
 
-  HuffmanNode(uint32_t sym, uint32_t freq) : symbol(sym), frequency(freq), left(nullptr), right(nullptr) {}
+  HuffmanNode(int32 sym, uint64 freq) : symbol(sym), frequency(freq), left(nullptr), right(nullptr) {}
 
-  bool operator>(const HuffmanNode& other) const {
-    return frequency > other.frequency;
-  }
 };
 
+class xHuffGeneratedTable {
+private:
+  uint8  m_HuffLenLumaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC + 1];
+  //uint32 m_HuffCodeLumaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
+  uint8  m_HuffLenLumaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1];
+  //uint32 m_HuffCodeLumaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC];
+  uint8  m_HuffLenChromaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC + 1];
+  //uint32 m_HuffCodeChromaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
+  uint8  m_HuffLenChromaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1];
+  //uint32 m_HuffCodeChromaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC];
 
+  HuffmanNode* m_Root = nullptr;
 
+  void findHuffmanCodeSizes(HuffmanNode* node, uint8 length, uint8* lengths);
+  void deleteHuffmanNodesHelper(HuffmanNode* node);
 
-
-
-
-
-
+public:
+  void zeroTables();
+  void buildHuffmanTree(const uint32* symbolCounts, int32 size, uint8 huffClass, uint8 cmp);
+  void deleteHuffmanNodes();
+  void PrintHuffmanLenTables() const;
+  //Getters
+  const uint8* getHuffLenLumaDC() const {
+    return m_HuffLenLumaDC;
+  }
+  const uint8* getHuffLenLumaAC() const {
+    return m_HuffLenLumaAC;
+  }
+  const uint8* getHuffLenChromaDC() const {
+    return m_HuffLenChromaDC;
+  }
+  const uint8* getHuffLenChromaAC() const {
+    return m_HuffLenChromaAC;
+  }
+};
 
 //=====================================================================================================================================================================================
 

@@ -117,7 +117,7 @@ bool xAppJPEG::readConfiguration()
   m_InvalidPelActn   = m_CfgParser.cvtParam1stArg("InvalidPelActn"  , eActn::STOP, xStr2Actn);
   m_NameMismatchActn = m_CfgParser.cvtParam1stArg("NameMismatchActn", eActn::WARN, xStr2Actn);
   //operation
-  m_CalkPSNR        = m_CfgParser.getParam1stArg("CalkPSNR"       , 1        );
+  m_CalkPSNR        = m_CfgParser.getParam1stArg("CalkPSNR"       , 0        );
   m_NumberOfThreads = m_CfgParser.getParam1stArg("NumberOfThreads", NOT_VALID);
   m_VerboseLevel    = m_CfgParser.getParam1stArg("VerboseLevel"   , 1        );
 
@@ -386,7 +386,7 @@ xAppJPEG::eRes xAppJPEG::processAllFrames()
 
     tTimePoint T5 = m_GatherTime ? tClock::now() : tTimePoint::min();
 
-    //jpeg decompression    
+    //jpeg decompression   
     if(m_Decode)
     {
       if(f == 0 && m_Implementation < 2) { m_DecoderSimple.init(&m_OutBuffer); }

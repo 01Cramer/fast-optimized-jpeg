@@ -249,6 +249,7 @@ public:
     int32 Absorb     (xByteBuffer* Input );
     int32 Emit       (xByteBuffer* Output) const; 
     void  InitDefault(uint8 Idx, eHuffClass Class, eCmp Cmp);
+    void  InitCustom(const xJFIF::tByteV&, const xJFIF::xHuffTable::tCodeL&);
     bool  Validate   () const;
     int32 getLength  () const { return 1 + 16 + (int32)m_CodeSymbols.size(); }
 
