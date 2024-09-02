@@ -85,6 +85,8 @@ public:
   void Init(eCmp Cmp, int32 Quality, eQTLa QuantTabLayout = eQTLa::Default);
   void Init(const xJFIF::xQuantTable& QuantTable);
 
+  std::string FormatCoeffs(const std::string& Prefix) const;
+
 #if X_CAN_USE_AVX512
   void QuantScale(int16* Dst, const int16* Src) const { xQuantAVX512::QuantScale(Dst, Src, m_Correction, m_Reciprocal, m_Scale); }
   void InvScale  (int16* Dst, const int16* Src) const { xQuantAVX512::InvScale  (Dst, Src, m_QuantCoeff                       ); }
@@ -114,7 +116,7 @@ protected:
 
 public:
   void  Init(int32 QuantTableIdx, eCmp Cmp, int32 Quality, eQTLa QuantTabLayout = eQTLa::Default);
-  void  Init(std::vector<xJFIF::xQuantTable>& QuantTables);  
+  void  Init(std::vector<xJFIF::xQuantTable>& QuantTables);
 
   const xQuantizer& getQuantizer(int32 QuantTableId) const { return m_Quantizers[QuantTableId]; }
 

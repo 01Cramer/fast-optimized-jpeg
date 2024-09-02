@@ -63,10 +63,34 @@ void xAdvancedEncoder::initQuant(int32 Quality, eQTLa QuantTabLayout)
   m_QT[0].Init(0, eCmp::LM, Quality, QuantTabLayout);
   m_QT[1].Init(1, eCmp::CB, Quality, QuantTabLayout); //any chroma so use CB
 
+  if(m_VerboseLevel >= 6)
+  {
+    std::string Dump = fmt::format("QuantizationTablesMain Num={}\n", m_QT.size());
+    for(int32 i = 0; i < (int32)m_QT.size(); i++) { Dump += fmt::format("  QuantTab_{:d}\n", i) + m_QT[i].Format("    "); }
+    fmt::print(Dump);
+  }
+
   //init toolbox
-  m_Quant   .Init(m_QT);
-  m_QuantAux.Init(0, eCmp::LM, Quality - 1, QuantTabLayout);
-  m_QuantAux.Init(1, eCmp::CB, Quality - 1, QuantTabLayout); //any chroma so use CB
+  m_QuantMain.Init(m_QT);
+  m_QuantAuxD.Init(0, eCmp::LM, Quality - 2, QuantTabLayout);
+  m_QuantAuxD.Init(1, eCmp::CB, Quality - 2, QuantTabLayout); //any chroma so use CB
+  m_QuantAuxI.Init(0, eCmp::LM, Quality + 2, QuantTabLayout);
+  m_QuantAuxI.Init(1, eCmp::CB, Quality + 2, QuantTabLayout); //any chroma so use CB
+
+  if(m_VerboseLevel >= 6)
+  {
+    std::string Dump = fmt::format("QuantizerTablesMain\n");
+    for(int32 i = 0; i < (int32)m_QT.size(); i++)
+    {
+      Dump += fmt::format("  Table_{}\n", i) + m_QuantMain.getQuantizer(i).FormatCoeffs("    ");
+    }
+    Dump += fmt::format("QuantizerTablesAux\n");
+    for(int32 i = 0; i < (int32)m_QT.size(); i++)
+    {
+      Dump += fmt::format("  Table_{}\n", i) + m_QuantAuxD.getQuantizer(i).FormatCoeffs("    ");
+    }
+    fmt::print(Dump);
+  }
 }
 void xAdvancedEncoder::initEntropy(int32 RestartInterval)
 {
@@ -122,8 +146,8 @@ xAdvancedEncoder::tDistBits xAdvancedEncoder::calcDistBits(const xPicYUV* Pictur
   const int16* ConstCmpCoeffsScan    [] = { m_CmpCoeffsScan    [0], m_CmpCoeffsScan    [1], m_CmpCoeffsScan    [2], m_CmpCoeffsScan    [3] };
 
   xFwdTransformPic(m_CmpCoeffsTransOrg, Picture);
-  xFwdQuantScanPic(m_CmpCoeffsScan    , ConstCmpCoeffsTransOrg, m_Quant);
-  xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan    , m_Quant);
+  xFwdQuantScanPic(m_CmpCoeffsScan    , ConstCmpCoeffsTransOrg, m_QuantMain);
+  xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan    , m_QuantMain);
   xInvTransformPic(&m_PicRec          , ConstCmpCoeffsTransRec);
   int64V4 EstNumBits = xHuffEstPic (ConstCmpCoeffsScan);
   int64V4 Distortion = xCalcPicSSDs(Picture, &m_PicRec);
@@ -184,29 +208,54 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
 
   tTimePoint TP1 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  xFwdQuantScanPic(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_Quant);
+  xFwdQuantScanPic(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
 
   tTimePoint TP2 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
   if(m_UseRDOQ)
   {
     //1st point
-    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_Quant);
-    xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
-    int64V4 EstNumBits = xHuffEstPic (ConstCmpCoeffsScan);
-    int64V4 Distortion = xCalcPicSSDs(Picture, &m_PicRec);
+    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_QuantMain);
+    xInvTransformPic(&m_PicRec          , ConstCmpCoeffsTransRec);
+    int64V4 EstNumBitsMain = xHuffEstPic (ConstCmpCoeffsScan);
+    int64V4 DistortionMain = xCalcPicSSDs(Picture, &m_PicRec);
 
     //2nd point
-    xFwdQuantScanPic(m_CmpCoeffsScanAux , ConstCmpCoeffsTransOrg, m_QuantAux);
-    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux , m_QuantAux);
+    xFwdQuantScanPic(m_CmpCoeffsScanAux , ConstCmpCoeffsTransOrg, m_QuantAuxD);
+    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux , m_QuantAuxD);
     xInvTransformPic(&m_PicRec          , ConstCmpCoeffsTransRec);
-    int64V4 EstNumBitsAux = xHuffEstPic (ConstCmpCoeffsScanAux);
-    int64V4 DistortionAux = xCalcPicSSDs(Picture, &m_PicRec);
+    int64V4 EstNumBitsAuxD = xHuffEstPic (ConstCmpCoeffsScanAux);
+    int64V4 DistortionAuxD = xCalcPicSSDs(Picture, &m_PicRec);
+
+    //2nd point
+    xFwdQuantScanPic(m_CmpCoeffsScanAux, ConstCmpCoeffsTransOrg, m_QuantAuxI);
+    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux, m_QuantAuxI);
+    xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
+    int64V4 EstNumBitsAuxI = xHuffEstPic(ConstCmpCoeffsScanAux);
+    int64V4 DistortionAuxI = xCalcPicSSDs(Picture, &m_PicRec);
+
 
     //local lambda
-    int64V4 DeltaEstNumBits = EstNumBits - EstNumBitsAux;
-    int64V4 DeltaDistortion = Distortion - DistortionAux;
-    m_Lambda = -(flt64V4)DeltaDistortion / (flt64V4)DeltaEstNumBits;
+    int64V4 DeltaEstNumBitsD = EstNumBitsMain - EstNumBitsAuxD;
+    int64V4 DeltaDistortionD = DistortionMain - DistortionAuxD;
+    int64V4 DeltaEstNumBitsI = EstNumBitsMain - EstNumBitsAuxI;
+    int64V4 DeltaDistortionI = DistortionMain - DistortionAuxI;
+
+    flt64V4 LambdaD = -(flt64V4)DeltaDistortionD / (flt64V4)DeltaEstNumBitsD;
+    flt64V4 LambdaI = -(flt64V4)DeltaDistortionI / (flt64V4)DeltaEstNumBitsI;
+    m_Lambda = (LambdaD + LambdaI) / 2.0;
+
+    if(m_VerboseLevel >= 5)
+    {
+      std::string Dump = "LambdaEstimation\n";
+      Dump += fmt::format("QuantMain EstNumBits={:d} {:d} {:d}    Distortion={:d} {:d} {:d}\n", EstNumBitsMain[0], EstNumBitsMain[1], EstNumBitsMain[2], DistortionMain[0], DistortionMain[1], DistortionMain[2]);
+      Dump += fmt::format("QuantAuxD EstNumBits={:d} {:d} {:d}    Distortion={:d} {:d} {:d}\n", EstNumBitsAuxD[0], EstNumBitsAuxD[1], EstNumBitsAuxD[2], DistortionAuxD[0], DistortionAuxD[1], DistortionAuxD[2]);
+      Dump += fmt::format("QuantAuxI EstNumBits={:d} {:d} {:d}    Distortion={:d} {:d} {:d}\n", EstNumBitsAuxI[0], EstNumBitsAuxI[1], EstNumBitsAuxI[2], DistortionAuxI[0], DistortionAuxI[1], DistortionAuxI[2]);
+      Dump += fmt::format("LambdaD = {} {} {}\n", LambdaD[0], LambdaD[1], LambdaD[2]);
+      Dump += fmt::format("LambdaI = {} {} {}\n", LambdaI[0], LambdaI[1], LambdaI[2]);
+      Dump += fmt::format("Lambda  = {} {} {}\n", m_Lambda[0], m_Lambda[1], m_Lambda[2]);
+      fmt::print(Dump);
+    }
   }
 
   tTimePoint TP3 = m_GatherTimeStats ? tClock::now() : tTimePoint();
@@ -460,7 +509,7 @@ uint64 xAdvancedEncoder::xCalcDistBLK(const int16* ScanCoeffs, const uint16* Sam
   uint16 TmpSamples    [c_BA];
 
   xScan::InvScan(TmpQuantCoeffs, ScanCoeffs);
-  m_Quant.InvScale(TmpTransCoeffs, TmpQuantCoeffs, QuantTabId);
+  m_QuantMain.InvScale(TmpTransCoeffs, TmpQuantCoeffs, QuantTabId);
   TmpTransCoeffs[0] += xTransformConstants::c_InvDcCorr; //DC correction - JPEG requires 128 to be subtracted from every input sample - could be done be DC -= 
   xTransform::InvTransformDCT_8x8(TmpSamples, TmpTransCoeffs);
   uint64 SSD = xDistortion::CalcSSD(SamplesOrg, TmpSamples, c_BS, c_BS, c_BS, c_BS);

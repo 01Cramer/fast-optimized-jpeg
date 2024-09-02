@@ -227,6 +227,23 @@ int32 xQuantizer::xComputeReciprocal(uint16 Divisor, uint16& Reciprocal, uint16&
   }
 }
 
+std::string xQuantizer::FormatCoeffs(const std::string& Prefix) const
+{
+  std::string Result = fmt::format("{}QuantizerCoeff\n", Prefix);
+
+  for(int32 y = 0; y < xJPEG_Constants::c_BlockSize; y++)
+  {
+    Result += Prefix;
+    for(int32 x = 0; x < xJPEG_Constants::c_BlockSize; x++)
+    {
+      Result += fmt::format("{:>3d} ", m_QuantCoeff[(y << xJPEG_Constants::c_Log2BlockSize) + x]);
+    }
+    Result += "\n";
+  }
+  return Result;
+
+}
+
 //=============================================================================================================================================================================
 // xQuantizerSet
 //=============================================================================================================================================================================

@@ -47,7 +47,10 @@ protected:
   int32   m_NumMCUsInArea   = NOT_VALID;
   int32   m_NumMCUsInSlice  = NOT_VALID;
 
-  //Profiling
+  //operation
+  int32   m_VerboseLevel    = NOT_VALID;
+
+  //profiling
 protected:
   tDuration  m_TotalPictureTime  = (tDuration)0;
   int64      m_TotalPictureIters = 0;
@@ -55,8 +58,11 @@ protected:
   bool       m_GatherTimeStats   = false;
 
 public:
-  void setGatherTimeStats(bool GatherTimeStats)       { m_GatherTimeStats = GatherTimeStats; }
-  bool getGatherTimeStats(                    ) const { return m_GatherTimeStats;            }
+  void  setVerboseLevel(int32 VerboseLevel)       { m_VerboseLevel = VerboseLevel; }
+  int32 getVerboseLevel(                  ) const { return m_VerboseLevel;         }
+
+  void  setGatherTimeStats(bool GatherTimeStats)       { m_GatherTimeStats = GatherTimeStats; }
+  bool  getGatherTimeStats(                    ) const { return m_GatherTimeStats;            }
 
 protected:
   void initCodecCommon(int32V2 PictureSize, eCrF ChromaFormat);

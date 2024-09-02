@@ -37,8 +37,9 @@ protected:
   flt64V4 m_Lambda            = { 1.0, 1.0, 1.0, 1.0 };
 
   //Tools
-  xQuantizerSet     m_Quant;
-  xQuantizerSet     m_QuantAux;
+  xQuantizerSet     m_QuantMain;
+  xQuantizerSet     m_QuantAuxD;
+  xQuantizerSet     m_QuantAuxI;
   xEntropyEncoder   m_EntropyEnc;
   xEntropyEstimator m_EntropyEst;
  
