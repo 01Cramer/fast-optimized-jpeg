@@ -214,26 +214,35 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
 
   if(m_UseRDOQ)
   {
-    //1st point
+    //base point
     xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_QuantMain);
     xInvTransformPic(&m_PicRec          , ConstCmpCoeffsTransRec);
     int64V4 EstNumBitsMain = xHuffEstPic (ConstCmpCoeffsScan);
     int64V4 DistortionMain = xCalcPicSSDs(Picture, &m_PicRec);
 
-    //2nd point
-    xFwdQuantScanPic(m_CmpCoeffsScanAux , ConstCmpCoeffsTransOrg, m_QuantAuxD);
-    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux , m_QuantAuxD);
-    xInvTransformPic(&m_PicRec          , ConstCmpCoeffsTransRec);
-    int64V4 EstNumBitsAuxD = xHuffEstPic (ConstCmpCoeffsScanAux);
-    int64V4 DistortionAuxD = xCalcPicSSDs(Picture, &m_PicRec);
-
-    //2nd point
-    xFwdQuantScanPic(m_CmpCoeffsScanAux, ConstCmpCoeffsTransOrg, m_QuantAuxI);
-    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux, m_QuantAuxI);
-    xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
-    int64V4 EstNumBitsAuxI = xHuffEstPic(ConstCmpCoeffsScanAux);
-    int64V4 DistortionAuxI = xCalcPicSSDs(Picture, &m_PicRec);
-
+    //lower point
+    int64V4 EstNumBitsAuxD = { 0,0,0,0 };
+    int64V4 DistortionAuxD = { 0,0,0,0 };
+    if(m_Quality > 1)
+    {
+      xFwdQuantScanPic(m_CmpCoeffsScanAux , ConstCmpCoeffsTransOrg, m_QuantAuxD);
+      xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux , m_QuantAuxD);
+      xInvTransformPic(&m_PicRec          , ConstCmpCoeffsTransRec);
+      EstNumBitsAuxD = xHuffEstPic (ConstCmpCoeffsScanAux);
+      DistortionAuxD = xCalcPicSSDs(Picture, &m_PicRec);
+    }
+    
+    //higher point
+    int64V4 EstNumBitsAuxI = { 0,0,0,0 };
+    int64V4 DistortionAuxI = { 0,0,0,0 };
+    if(m_Quality < 100)
+    {
+      xFwdQuantScanPic(m_CmpCoeffsScanAux, ConstCmpCoeffsTransOrg, m_QuantAuxI);
+      xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux, m_QuantAuxI);
+      xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
+      EstNumBitsAuxI = xHuffEstPic(ConstCmpCoeffsScanAux);
+      DistortionAuxI = xCalcPicSSDs(Picture, &m_PicRec);
+    }
 
     //local lambda
     int64V4 DeltaEstNumBitsD = EstNumBitsMain - EstNumBitsAuxD;
@@ -243,7 +252,9 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
 
     flt64V4 LambdaD = -(flt64V4)DeltaDistortionD / (flt64V4)DeltaEstNumBitsD;
     flt64V4 LambdaI = -(flt64V4)DeltaDistortionI / (flt64V4)DeltaEstNumBitsI;
-    m_Lambda = (LambdaD + LambdaI) / 2.0;
+    if     (m_Quality > 1 && m_Quality < 100) { m_Lambda = (LambdaD + LambdaI) / 2.0; }
+    else if(m_Quality > 1                   ) { m_Lambda = LambdaD; }
+    else if(m_Quality < 100                 ) { m_Lambda = LambdaI; }
 
     if(m_VerboseLevel >= 5)
     {

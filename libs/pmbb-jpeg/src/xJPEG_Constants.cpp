@@ -232,19 +232,20 @@ void xJPEG_Constants::GenerateQuantTable(uint8* QuantTable, eCmp Cmp, int32 Q, e
 }
 void xJPEG_Constants::GenerateQuantTableDef(uint8* QuantTable, eCmp Cmp, int32 Q)
 {
-  int32 FactorQ = Q;
+  //clip to valid range - do not use 0 to avoid div-by-0
+  Q = xClip(Q, 1, 100);
 
-  if  (Q <  1) FactorQ = 1;
-  if  (Q > 99) FactorQ = 99;
-  if  (Q < 50) { Q = 5000 / FactorQ;  }
-  else         { Q = 200 - FactorQ*2; }
+  //convert to percentage scaling factor
+  int32 ScalingFactor = (Q < 50) ? (ScalingFactor = 5000 / Q) : (ScalingFactor = 200 - Q * 2);
 
   const uint8* QuantizerZ = ((Cmp == eCmp::LM) ? m_QuantTabDefLumaZ : m_QuantTabDefChromaZ);
 
   for(int32 i=0; i<64; i++)
   {
-    const int32 Quant        = (QuantizerZ[i] * Q + 50) / 100;
-    const uint8 QuantDivisor = (uint8)xClip(Quant, 1, 255);
+    //scale default table
+    const int32 TempDivisor  = ((int32)(QuantizerZ[i]) * ScalingFactor + 50) / 100;
+    //clip to valid range (255 for 8 bit, 32767 for 12 bits) and avoid 0 divisor 
+    const uint8 QuantDivisor = (uint8)xClip(TempDivisor, 1, 255);
     QuantTable[i] = QuantDivisor;
   }
 }

@@ -301,7 +301,7 @@ void xAppJPEG::createProcessors()
     if(m_Decode)
     {
       m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
-      m_DecoderSimple.create();      
+      m_DecoderSimple.create();
       m_DecoderSimple.setGatherTimeStats(m_PrintDebug);
     }
     break;
@@ -312,12 +312,12 @@ void xAppJPEG::createProcessors()
     m_EncoderRDOQ.initQuant(m_Quality, m_QuantTabLayout);
     m_EncoderRDOQ.initEntropy(m_RestartInterval);
     m_EncoderRDOQ.setMarkerEmit(true, true, true);
-    m_EncoderRDOQ.setRDOQ(m_OptimizeLuma, m_OptimizeChroma, m_ProcessZeroCoeffs, m_NumBlockOptPasses);    
+    m_EncoderRDOQ.setRDOQ(m_OptimizeLuma, m_OptimizeChroma, m_ProcessZeroCoeffs, m_NumBlockOptPasses);
     m_EncoderRDOQ.setGatherTimeStats(m_PrintDebug);
     if(m_Decode)
     {
       m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
-      m_DecoderSimple.create();      
+      m_DecoderSimple.create();
       m_DecoderSimple.setGatherTimeStats(m_PrintDebug);
     }
     break;
