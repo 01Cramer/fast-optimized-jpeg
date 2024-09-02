@@ -64,6 +64,7 @@ Usage:
  -ri   RestartInterval    Restart interval in number of MCUs [0=disabled] (optional, default 0) 
  -cp   CalkPSNR           Calculate PSNR for reconstructed picture (default 1) [optional]
 
+ -oht  OptimizeHuffTable  Generate optimized Huffman tables (default 1) [optional]
  -rol  OptimizeLuma       Apply RDOQ to luma blocks   (default 1) [optional]
  -roc  OptimizeChroma     Apply RDOQ to chroma blocks (default 1) [optional]
  -rpz  ProcessZeroCoeffs  Try optimize coeffs initially quantized to 0 (default 0) [optional]
@@ -158,6 +159,16 @@ int32 APP_MAIN(int argc, char* argv[], char* /*envp*/[])
   fmt::print("\n\n");
   AppJPEG.combineFrameStats  ();
   AppJPEG.ceaseSeqAndBuffs   ();
+
+  //save results to file
+  std::ofstream file("output.txt", std::ios::app);
+
+  if (file.is_open()) {
+    std::string results = AppJPEG.formatResultsFile();
+
+    file << results;
+    file.close();
+  }
 
   //printout results
   fmt::print(AppJPEG.formatResultsStdOut());

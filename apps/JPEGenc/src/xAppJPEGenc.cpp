@@ -37,6 +37,7 @@ void xAppJPEG::registerCmdParams()
   //rdoq-specific
   m_CfgParser.addCmdParm("rol", "OptimizeLuma"     , "", "OptimizeLuma"     );
   m_CfgParser.addCmdParm("roc", "OptimizeChroma"   , "", "OptimizeChroma"   );
+  m_CfgParser.addCmdParm("oht", "OptimizeHuffTable", "", "OptimizeHuffTable");
   m_CfgParser.addCmdParm("rpz", "ProcessZeroCoeffs", "", "ProcessZeroCoeffs");
   m_CfgParser.addCmdParm("rnp", "NumBlockOptPasses", "", "NumBlockOptPasses");
   m_CfgParser.addCmdParm("qtl", "QuantTabLayout"   , "", "QuantTabLayout"   );
@@ -107,6 +108,7 @@ bool xAppJPEG::readConfiguration()
   m_Implementation  = m_CfgParser.getParam1stArg("Implementation"  , 1 );
   m_Quality         = m_CfgParser.getParam1stArg("Quality"         , 99);
   m_RestartInterval = m_CfgParser.getParam1stArg("RestartInterval" , 0 );
+  m_OptimizeHuffTable = m_CfgParser.getParam1stArg("OptimizeHuffTable", 1);
   //rdoq-specific
   m_OptimizeLuma      = m_CfgParser.getParam1stArg("OptimizeLuma"     , 1);
   m_OptimizeChroma    = m_CfgParser.getParam1stArg("OptimizeChroma"   , 1);
@@ -117,7 +119,7 @@ bool xAppJPEG::readConfiguration()
   m_InvalidPelActn   = m_CfgParser.cvtParam1stArg("InvalidPelActn"  , eActn::STOP, xStr2Actn);
   m_NameMismatchActn = m_CfgParser.cvtParam1stArg("NameMismatchActn", eActn::WARN, xStr2Actn);
   //operation
-  m_CalkPSNR        = m_CfgParser.getParam1stArg("CalkPSNR"       , 0        );
+  m_CalkPSNR        = m_CfgParser.getParam1stArg("CalkPSNR"       , 1        );
   m_NumberOfThreads = m_CfgParser.getParam1stArg("NumberOfThreads", NOT_VALID);
   m_VerboseLevel    = m_CfgParser.getParam1stArg("VerboseLevel"   , 1        );
 
@@ -153,6 +155,7 @@ std::string xAppJPEG::formatConfiguration()
   Config += fmt::format("Implementation    = {}\n", m_Implementation );
   Config += fmt::format("Quality           = {}\n", m_Quality        );
   Config += fmt::format("RestartInterval   = {}\n", m_RestartInterval);
+  Config += fmt::format("OptimizeHuffTable = {}\n", m_OptimizeHuffTable);
   //rdoq-specific
   Config += fmt::format("OptimizeLuma      = {}\n", m_OptimizeLuma     );
   Config += fmt::format("OptimizeChroma    = {}\n", m_OptimizeChroma   );
@@ -226,15 +229,15 @@ xAppJPEG::eRes xAppJPEG::setupSeqAndBuffs()
   
   //buffers
   m_PicOrg4XX = new xPicYUV(m_PictureSize, m_BitDepth, m_ChromaFormat, m_PicMargin);
-  if(m_WriteRecon) { m_PicRec4XX = new xPicYUV(m_PictureSize, m_BitDepth, m_ChromaFormat, m_PicMargin); }
+  if(m_Decode) { m_PicRec4XX = new xPicYUV(m_PictureSize, m_BitDepth, m_ChromaFormat, m_PicMargin); }
   if(m_PictureType == eImgTp::RGB)
   {
     m_PicOrgRGB = new xPicP(m_PictureSize, m_BitDepth, 0);
-    if(m_WriteRecon) { m_PicRecRGB = new xPicP(m_PictureSize, m_BitDepth, 0); }
+    if(m_Decode) { m_PicRecRGB = new xPicP(m_PictureSize, m_BitDepth, 0); }
     if(m_ChromaFormat != eCrF::CF444)
     {
       m_PicOrg444 = new xPicYUV(m_PictureSize, m_BitDepth, eCrF::CF444, m_PicMargin);
-      if(m_WriteRecon) { m_PicRec444 = new xPicYUV(m_PictureSize, m_BitDepth, eCrF::CF444, m_PicMargin); }
+      if(m_Decode) { m_PicRec444 = new xPicYUV(m_PictureSize, m_BitDepth, eCrF::CF444, m_PicMargin); }
     }
   }
 
@@ -309,6 +312,7 @@ void xAppJPEG::createProcessors()
     m_EncoderRDOQ.initQuant(m_Quality, m_QuantTabLayout);
     m_EncoderRDOQ.initEntropy(m_RestartInterval);
     m_EncoderRDOQ.setMarkerEmit(true, true, true);
+    m_EncoderRDOQ.setHuffmanOptimization(m_OptimizeHuffTable);
     m_EncoderRDOQ.setRDOQ(m_OptimizeLuma, m_OptimizeChroma, m_ProcessZeroCoeffs, m_NumBlockOptPasses);
     m_EncoderRDOQ.setGatherTimeStats(m_PrintDebug);
     if(m_Decode)
@@ -389,7 +393,7 @@ xAppJPEG::eRes xAppJPEG::processAllFrames()
     //jpeg decompression   
     if(m_Decode)
     {
-      if(f == 0 && m_Implementation < 2) { m_DecoderSimple.init(&m_OutBuffer); }
+      if(m_Implementation < 2) { m_DecoderSimple.init(&m_OutBuffer); }
       switch(m_Implementation)
       {
       case 0: m_DecoderSimple.decode(&m_OutBuffer, m_PicRec4XX); break;
@@ -663,7 +667,16 @@ std::string xAppJPEG::formatResultsStdOut()
   }
   return Result;
 }
+std::string xAppJPEG::formatResultsFile()
+{
+  std::string Result; Result.reserve(xMemory::c_MemSizePageBase);
 
+  Result += fmt::format("Quality = {}\n", m_Quality);
+  Result += fmt::format("Bitrate = {:.3f} kiB/s\n", m_Bitrate / 1024);
+  Result += fmt::format("PSNR-Y = {:.6f} dB\n", m_AvgPSNR_YUV[0]);
+
+  return Result;
+}
 //===============================================================================================================================================================================================================
 
 } //end of namespace PMBB::JPEG

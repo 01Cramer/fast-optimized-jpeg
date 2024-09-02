@@ -193,7 +193,14 @@ public:
     return xInitEncoderTables(HuffCode, m_HuffLen, HuffTable);
   }
 
-  int32 calcDC(int32 NumBits) const { return m_HuffLen[NumBits] + NumBits; }
+  int32 calcDC(int32 NumBits) {
+    if (m_HuffLen[NumBits] == 0) {
+      //fmt::print("Warning: m_HuffLen[{}] was 0, changed to 16.\n", NumBits);
+      m_HuffLen[NumBits] = 16;
+    }
+
+    return m_HuffLen[NumBits] + NumBits;
+  }
 };
 
 class xHuffEstimatorAC : public xHuffCommon
@@ -209,9 +216,30 @@ public:
     return xInitEncoderTables(HuffCode, m_HuffLen, HuffTable);
   }
 
-  int32 calcAC (int32 Code, int32 NumBits) const { return m_HuffLen[Code] + NumBits; }
-  int32 calcZRL() const { return m_HuffLen[0xF0]; }
-  int32 calcEOB() const { return m_HuffLen[0x00]; }
+  int32 calcAC (int32 Code, int32 NumBits) { 
+    if (m_HuffLen[Code] == 0) {
+      //fmt::print("Warning: m_HuffLen[{}] was 0, changed to 16.\n", Code);
+      m_HuffLen[Code] = 16;
+    }
+
+    return m_HuffLen[Code] + NumBits;
+  }
+  int32 calcZRL() { 
+    if (m_HuffLen[0xF0] == 0) {
+      //fmt::print("Warning: m_HuffLen[0xF0] was 0, changed to 16.\n");
+      m_HuffLen[0xF0] = 16;
+    }
+
+    return m_HuffLen[0xF0]; 
+  }
+  int32 calcEOB() { 
+    if (m_HuffLen[0x00] == 0) {
+      //fmt::print("Warning: m_HuffLen[0x00] was 0, changed to 16.\n");
+      m_HuffLen[0x00] = 16;
+    }
+
+    return m_HuffLen[0x00]; 
+  }
 };
 
 //=====================================================================================================================================================================================

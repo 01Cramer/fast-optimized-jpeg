@@ -35,6 +35,8 @@ protected:
   bool    m_ProcessZeroCoeffs = false;
   int32   m_NumBlockOptPasses = 0;
   flt64V4 m_Lambda            = { 1.0, 1.0, 1.0, 1.0 };
+  //Huffman optimization
+  bool m_OptimizeHuffTable = false;
 
   //Tools
   xQuantizerSet     m_Quant;
@@ -53,6 +55,7 @@ protected:
   int16*  m_CmpCoeffsScan    [c_NC];
   int16*  m_CmpCoeffsScanAux [c_NC];
   int16*  m_CmpCoeffsScanOpt [c_NC];
+  int16* m_CmpCoeffsScanOpt2[c_NC];
   xPicYUV m_PicRec;
 
   xByteBuffer m_EntropyBuffer;
@@ -73,6 +76,7 @@ public:
   void   initQuant      (int32 Quality, eQTLa QuantTabLayout);
   void   initEntropy    (int32 RestartInterval);
   void   setMarkerEmit  (bool EmitAPP0, bool EmitQuantTabs, bool EmitHuffmanTabs);
+  void   setHuffmanOptimization(bool OptimizeHuffman);
   void   setRDOQ        (bool OptimizeLuma, bool OptimizeChroma, bool ProcessZeroCoeffs, int32 NumBlockOptPasses);
   
   void   encode(const xPicYUV* InputPicture, xByteBuffer* OutputBuffer);

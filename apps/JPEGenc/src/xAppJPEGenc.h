@@ -49,6 +49,7 @@ public:
   int32       m_Implementation ;
   int32       m_Quality        ;
   int32       m_RestartInterval;
+  int32       m_OptimizeHuffTable;
   //rdoq-specific
   int32       m_OptimizeLuma     ;
   int32       m_OptimizeChroma   ;
@@ -152,6 +153,7 @@ public:
   void        combineFrameStats();
 
   std::string formatResultsStdOut();
+  std::string formatResultsFile();
 
 
 public:
