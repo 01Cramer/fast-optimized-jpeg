@@ -104,6 +104,21 @@ bool xJFIF::xQuantTable::Validate() const
 {
   return true;
 }
+xJFIF::tStr xJFIF::xQuantTable::Format(const tStr& Prefix) const
+{
+  std::string Result = fmt::format("{}Table Idx={:d} Precision={:d}\n", Prefix, m_Idx, m_Precision);
+
+  for(int32 y = 0; y < xJPEG_Constants::c_BlockSize; y++)
+  {
+    Result += Prefix;
+    for(int32 x = 0; x < xJPEG_Constants::c_BlockSize; x++)
+    {
+      Result += fmt::format("{:>3d} ", m_Table[(y << xJPEG_Constants::c_Log2BlockSize) + x]);
+    }
+    Result += "\n";
+  }
+  return Result;
+}
 
 //=============================================================================================================================================================================
 // SOF0

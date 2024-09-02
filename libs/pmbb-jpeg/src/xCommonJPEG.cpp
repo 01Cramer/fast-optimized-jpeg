@@ -12,10 +12,10 @@ namespace PMBB_NAMESPACE::JPEG {
 
 eQTLa xStrToQTLa(const std::string& QTLa)
 {
-  std::string QTLaU = xString::toUpper(QTLa);
-  return QTLaU == "Default"  ? eQTLa::Default  :
-         QTLaU == "Flat"     ? eQTLa::Flat     :
-         QTLaU == "SemiFlat" ? eQTLa::SemiFlat :
+  std::string QTLaU = xString::toLower(QTLa);
+  return QTLaU == "default"  ? eQTLa::Default  :
+         QTLaU == "flat"     ? eQTLa::Flat     :
+         QTLaU == "semiflat" ? eQTLa::SemiFlat :
                                eQTLa::INVALID  ;
 }
 std::string xQTLaToStr(eQTLa QTLa)

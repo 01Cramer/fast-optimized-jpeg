@@ -19,6 +19,7 @@ namespace PMBB_NAMESPACE::JPEG {
 class xJFIF
 {
 public:
+  using tStr   = std::string;
   using tByteV = std::vector<byte>;
   static constexpr uint32 c_JFIF = xMakeFourCC('J', 'F', 'I', 'F');
 
@@ -172,6 +173,7 @@ public:
     int32 Emit     (xByteBuffer* Output) const; 
     void  Init     (uint8 Idx, eCmp Cmp, int32 Quality, eQTLa QuantTabLayout = eQTLa::Default);
     bool  Validate () const;
+    tStr  Format   (const tStr& Prefix = "  ") const;
 
     int32  getLength   () const { return 1 + (m_Precision == 1 ? 128 : 64); }
     int32  getIdx      (         ) const { return m_Idx; }

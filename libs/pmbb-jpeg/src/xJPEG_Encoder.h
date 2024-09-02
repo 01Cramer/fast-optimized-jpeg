@@ -39,8 +39,9 @@ protected:
   bool m_OptimizeHuffTable = false;
 
   //Tools
-  xQuantizerSet     m_Quant;
-  xQuantizerSet     m_QuantAux;
+  xQuantizerSet     m_QuantMain;
+  xQuantizerSet     m_QuantAuxD;
+  xQuantizerSet     m_QuantAuxI;
   xEntropyEncoder   m_EntropyEnc;
   xEntropyEstimator m_EntropyEst;
   xHuffConvertedTable m_HuffConvTable[xJPEG_Constants::c_MaxHuffTabs];

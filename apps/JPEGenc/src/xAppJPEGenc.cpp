@@ -297,16 +297,19 @@ void xAppJPEG::createProcessors()
   switch(m_Implementation)
   {
   case 0:
+    m_EncoderSimple.setVerboseLevel(m_VerboseLevel);
     m_EncoderSimple.create();
     m_EncoderSimple.init(m_PictureSize, m_ChromaFormat, m_Quality, m_RestartInterval, true, true, true);
     m_EncoderSimple.setGatherTimeStats(m_PrintDebug);
     if(m_Decode)
     {
-      m_DecoderSimple.create();
+      m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
+      m_DecoderSimple.create();      
       m_DecoderSimple.setGatherTimeStats(m_PrintDebug);
     }
     break;
   case 1:
+    m_EncoderRDOQ.setVerboseLevel(m_VerboseLevel);
     m_EncoderRDOQ.create(m_PictureSize, m_ChromaFormat);
     m_EncoderRDOQ.initBaseMarkers();
     m_EncoderRDOQ.initQuant(m_Quality, m_QuantTabLayout);
@@ -317,7 +320,8 @@ void xAppJPEG::createProcessors()
     m_EncoderRDOQ.setGatherTimeStats(m_PrintDebug);
     if(m_Decode)
     {
-      m_DecoderSimple.create();
+      m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
+      m_DecoderSimple.create();      
       m_DecoderSimple.setGatherTimeStats(m_PrintDebug);
     }
     break;
