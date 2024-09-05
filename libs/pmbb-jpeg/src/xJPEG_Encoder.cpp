@@ -43,6 +43,7 @@ void xAdvancedEncoder::destroy()
     xMemory::xAlignedFreeNull(m_CmpCoeffsScan    [CmpIdx]);
     xMemory::xAlignedFreeNull(m_CmpCoeffsScanAux [CmpIdx]);
     xMemory::xAlignedFreeNull(m_CmpCoeffsScanOpt [CmpIdx]);
+    xMemory::xAlignedFreeNull(m_CmpCoeffsScanOpt2[CmpIdx]);
   }
 
   m_EntropyBuffer.destroy();
@@ -285,7 +286,7 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
   }
   
   tTimePoint TP4 = m_GatherTimeStats ? tClock::now() : tTimePoint();
-
+  
   if (m_OptimizeHuffTable) {
     xCountSymbolOccurrences(m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
 
@@ -316,26 +317,42 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
 
     m_EntropyEnc.Init(m_HT);
 
-    if (m_UseRDOQ)
-      m_EntropyEst.Init(m_HT);
+    //if (m_UseRDOQ)
+    //  m_EntropyEst.Init(m_HT);
   }
 
-
+  /* Basic Double RDOQ
   if (m_OptimizeHuffTable && m_UseRDOQ) {
     //1st point
-    int64V4 EstNumBitsAux = xHuffEstPic(ConstCmpCoeffsScanAux);
-    int64V4 DistortionAux = xCalcPicSSDs(Picture, &m_PicRec);
+    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_QuantMain);
+    xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
+    int64V4 EstNumBitsMain = xHuffEstPic(ConstCmpCoeffsScan);
+    int64V4 DistortionMain = xCalcPicSSDs(Picture, &m_PicRec);
 
     //2nd point
-    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_Quant);
+    xFwdQuantScanPic(m_CmpCoeffsScanAux, ConstCmpCoeffsTransOrg, m_QuantAuxD);
+    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux, m_QuantAuxD);
     xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
-    int64V4 EstNumBits = xHuffEstPic(ConstCmpCoeffsScan);
-    int64V4 Distortion = xCalcPicSSDs(Picture, &m_PicRec);
+    int64V4 EstNumBitsAuxD = xHuffEstPic(ConstCmpCoeffsScanAux);
+    int64V4 DistortionAuxD = xCalcPicSSDs(Picture, &m_PicRec);
+
+    //2nd point
+    xFwdQuantScanPic(m_CmpCoeffsScanAux, ConstCmpCoeffsTransOrg, m_QuantAuxI);
+    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux, m_QuantAuxI);
+    xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
+    int64V4 EstNumBitsAuxI = xHuffEstPic(ConstCmpCoeffsScanAux);
+    int64V4 DistortionAuxI = xCalcPicSSDs(Picture, &m_PicRec);
+
 
     //local lambda
-    int64V4 DeltaEstNumBits = EstNumBits - EstNumBitsAux;
-    int64V4 DeltaDistortion = Distortion - DistortionAux;
-    m_Lambda = -(flt64V4)DeltaDistortion / (flt64V4)DeltaEstNumBits;
+    int64V4 DeltaEstNumBitsD = EstNumBitsMain - EstNumBitsAuxD;
+    int64V4 DeltaDistortionD = DistortionMain - DistortionAuxD;
+    int64V4 DeltaEstNumBitsI = EstNumBitsMain - EstNumBitsAuxI;
+    int64V4 DeltaDistortionI = DistortionMain - DistortionAuxI;
+
+    flt64V4 LambdaD = -(flt64V4)DeltaDistortionD / (flt64V4)DeltaEstNumBitsD;
+    flt64V4 LambdaI = -(flt64V4)DeltaDistortionI / (flt64V4)DeltaEstNumBitsI;
+    m_Lambda = (LambdaD + LambdaI) / 2.0;
 
     xOptimizePic(m_CmpCoeffsScanOpt, ConstCmpCoeffsScan, Picture);
 
@@ -380,73 +397,93 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
     m_HT[3].InitCustom(m_HuffConvTable[3].getHuffCode(), m_HuffConvTable[3].getHuffLen()); // Chroma AC
 
     m_EntropyEnc.Init(m_HT);
-  }
+  }*/
 
-  /*if (m_OptimizeHuffTable && m_UseRDOQ) {
-  //1st point
-  int64V4 EstNumBitsAux = xHuffEstPic(ConstCmpCoeffsScanAux);
-  int64V4 DistortionAux = xCalcPicSSDs(Picture, &m_PicRec);
+  /* Double RDOQ modified
+  if (m_OptimizeHuffTable && m_UseRDOQ) {
+    //1st point
+    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_QuantMain);
+    xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
+    int64V4 EstNumBitsMain = xHuffEstPic(ConstCmpCoeffsScan);
+    int64V4 DistortionMain = xCalcPicSSDs(Picture, &m_PicRec);
 
-  //2nd point
-  xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_Quant);
-  xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
-  int64V4 EstNumBits = xHuffEstPic(ConstCmpCoeffsScan);
-  int64V4 Distortion = xCalcPicSSDs(Picture, &m_PicRec);
+    //2nd point
+    xFwdQuantScanPic(m_CmpCoeffsScanAux, ConstCmpCoeffsTransOrg, m_QuantAuxD);
+    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux, m_QuantAuxD);
+    xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
+    int64V4 EstNumBitsAuxD = xHuffEstPic(ConstCmpCoeffsScanAux);
+    int64V4 DistortionAuxD = xCalcPicSSDs(Picture, &m_PicRec);
 
-  //local lambda
-  int64V4 DeltaEstNumBits = EstNumBits - EstNumBitsAux;
-  int64V4 DeltaDistortion = Distortion - DistortionAux;
-  m_Lambda = -(flt64V4)DeltaDistortion / (flt64V4)DeltaEstNumBits;
+    //2nd point
+    xFwdQuantScanPic(m_CmpCoeffsScanAux, ConstCmpCoeffsTransOrg, m_QuantAuxI);
+    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux, m_QuantAuxI);
+    xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
+    int64V4 EstNumBitsAuxI = xHuffEstPic(ConstCmpCoeffsScanAux);
+    int64V4 DistortionAuxI = xCalcPicSSDs(Picture, &m_PicRec);
 
-  xOptimizePic(m_CmpCoeffsScanOpt2, ConstCmpCoeffsScanOpt, Picture);
 
-  if (!m_OptimizeLuma)
-  {
-    const int32 AreaLm = m_MCUsMulWidth[(int32)eCmp::LM] * m_MCUsMulHeight[(int32)eCmp::LM];
-    memcpy(m_CmpCoeffsScanOpt2[(int32)eCmp::LM], m_CmpCoeffsScanOpt[(int32)eCmp::LM], AreaLm * sizeof(int16));
-  }
-  if (!m_OptimizeChroma)
-  {
-    const int32 AreaCb = m_MCUsMulWidth[(int32)eCmp::CB] * m_MCUsMulHeight[(int32)eCmp::CB];
-    memcpy(m_CmpCoeffsScanOpt2[(int32)eCmp::CB], m_CmpCoeffsScanOpt[(int32)eCmp::CB], AreaCb * sizeof(int16));
-    const int32 AreaCr = m_MCUsMulWidth[(int32)eCmp::CR] * m_MCUsMulHeight[(int32)eCmp::CR];
-    memcpy(m_CmpCoeffsScanOpt2[(int32)eCmp::CR], m_CmpCoeffsScanOpt[(int32)eCmp::CR], AreaCr * sizeof(int16));
-  }
+    //local lambda
+    int64V4 DeltaEstNumBitsD = EstNumBitsMain - EstNumBitsAuxD;
+    int64V4 DeltaDistortionD = DistortionMain - DistortionAuxD;
+    int64V4 DeltaEstNumBitsI = EstNumBitsMain - EstNumBitsAuxI;
+    int64V4 DeltaDistortionI = DistortionMain - DistortionAuxI;
 
-  xCountSymbolOccurrences(ConstCmpCoeffsScanOpt2);
+    flt64V4 LambdaD = -(flt64V4)DeltaDistortionD / (flt64V4)DeltaEstNumBitsD;
+    flt64V4 LambdaI = -(flt64V4)DeltaDistortionI / (flt64V4)DeltaEstNumBitsI;
+    m_Lambda = (LambdaD + LambdaI) / 2.0;
 
-  m_HuffGenTable.zeroTables();
-  for (int i = 0; i < 4; i++) {
-    m_HuffConvTable[i].clearTables();
-  }
+    xOptimizePic(m_CmpCoeffsScanOpt2, ConstCmpCoeffsScanOpt, Picture);
 
-  m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountLumaDC(), xJPEG_Constants::c_MaxNumCodeSymbolsDC, 0, 0); // Luma DC
-  m_HuffConvTable[0].initializeTables(m_HuffGenTable.getHuffLenLumaDC(), xJFIF::xHuffTable::eHuffClass::DC);
-  m_HuffGenTable.deleteHuffmanNodes();
-  m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountLumaAC(), xJPEG_Constants::c_MaxNumCodeSymbolsAC, 1, 0); // Luma AC
-  m_HuffConvTable[1].initializeTables(m_HuffGenTable.getHuffLenLumaAC(), xJFIF::xHuffTable::eHuffClass::AC);
-  m_HuffGenTable.deleteHuffmanNodes();
-  m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountChromaDC(), xJPEG_Constants::c_MaxNumCodeSymbolsDC, 0, 1); // Chroma DC
-  m_HuffConvTable[2].initializeTables(m_HuffGenTable.getHuffLenChromaDC(), xJFIF::xHuffTable::eHuffClass::DC);
-  m_HuffGenTable.deleteHuffmanNodes();
-  m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountChromaAC(), xJPEG_Constants::c_MaxNumCodeSymbolsAC, 1, 1); // Chroma AC
-  m_HuffConvTable[3].initializeTables(m_HuffGenTable.getHuffLenChromaAC(), xJFIF::xHuffTable::eHuffClass::AC);
-  m_HuffGenTable.deleteHuffmanNodes();
+    if (!m_OptimizeLuma)
+    {
+      const int32 AreaLm = m_MCUsMulWidth[(int32)eCmp::LM] * m_MCUsMulHeight[(int32)eCmp::LM];
+      memcpy(m_CmpCoeffsScanOpt2[(int32)eCmp::LM], m_CmpCoeffsScanOpt[(int32)eCmp::LM], AreaLm * sizeof(int16));
+    }
+    if (!m_OptimizeChroma)
+    {
+      const int32 AreaCb = m_MCUsMulWidth[(int32)eCmp::CB] * m_MCUsMulHeight[(int32)eCmp::CB];
+      memcpy(m_CmpCoeffsScanOpt2[(int32)eCmp::CB], m_CmpCoeffsScanOpt[(int32)eCmp::CB], AreaCb * sizeof(int16));
+      const int32 AreaCr = m_MCUsMulWidth[(int32)eCmp::CR] * m_MCUsMulHeight[(int32)eCmp::CR];
+      memcpy(m_CmpCoeffsScanOpt2[(int32)eCmp::CR], m_CmpCoeffsScanOpt[(int32)eCmp::CR], AreaCr * sizeof(int16));
+    }
 
-  //m_HuffGenTable.PrintHuffmanLenTables();
+    xCountSymbolOccurrences(ConstCmpCoeffsScanOpt2);
 
-  m_HT[0].InitCustom(m_HuffConvTable[0].getHuffCode(), m_HuffConvTable[0].getHuffLen()); // Luma DC
-  m_HT[1].InitCustom(m_HuffConvTable[1].getHuffCode(), m_HuffConvTable[1].getHuffLen()); // Luma AC
-  m_HT[2].InitCustom(m_HuffConvTable[2].getHuffCode(), m_HuffConvTable[2].getHuffLen()); // Chroma DC
-  m_HT[3].InitCustom(m_HuffConvTable[3].getHuffCode(), m_HuffConvTable[3].getHuffLen()); // Chroma AC
+    m_HuffGenTable.zeroTables();
+    for (int i = 0; i < 4; i++) {
+      m_HuffConvTable[i].clearTables();
+    }
 
-  m_EntropyEnc.Init(m_HT);
-}*/
+    m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountLumaDC(), xJPEG_Constants::c_MaxNumCodeSymbolsDC, 0, 0); // Luma DC
+    m_HuffConvTable[0].initializeTables(m_HuffGenTable.getHuffLenLumaDC(), xJFIF::xHuffTable::eHuffClass::DC);
+    m_HuffGenTable.deleteHuffmanNodes();
+    m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountLumaAC(), xJPEG_Constants::c_MaxNumCodeSymbolsAC, 1, 0); // Luma AC
+    m_HuffConvTable[1].initializeTables(m_HuffGenTable.getHuffLenLumaAC(), xJFIF::xHuffTable::eHuffClass::AC);
+    m_HuffGenTable.deleteHuffmanNodes();
+    m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountChromaDC(), xJPEG_Constants::c_MaxNumCodeSymbolsDC, 0, 1); // Chroma DC
+    m_HuffConvTable[2].initializeTables(m_HuffGenTable.getHuffLenChromaDC(), xJFIF::xHuffTable::eHuffClass::DC);
+    m_HuffGenTable.deleteHuffmanNodes();
+    m_HuffGenTable.buildHuffmanTree(m_EntropyEnc.GetSymbolCountChromaAC(), xJPEG_Constants::c_MaxNumCodeSymbolsAC, 1, 1); // Chroma AC
+    m_HuffConvTable[3].initializeTables(m_HuffGenTable.getHuffLenChromaAC(), xJFIF::xHuffTable::eHuffClass::AC);
+    m_HuffGenTable.deleteHuffmanNodes();
+
+    //m_HuffGenTable.PrintHuffmanLenTables();
+
+    m_HT[0].InitCustom(m_HuffConvTable[0].getHuffCode(), m_HuffConvTable[0].getHuffLen()); // Luma DC
+    m_HT[1].InitCustom(m_HuffConvTable[1].getHuffCode(), m_HuffConvTable[1].getHuffLen()); // Luma AC
+    m_HT[2].InitCustom(m_HuffConvTable[2].getHuffCode(), m_HuffConvTable[2].getHuffLen()); // Chroma DC
+    m_HT[3].InitCustom(m_HuffConvTable[3].getHuffCode(), m_HuffConvTable[3].getHuffLen()); // Chroma AC
+
+    m_EntropyEnc.Init(m_HT);
+  }*/
+
 
   if (m_EmitHuffTabs) { xJFIF::WriteDHT(Buffer, m_HT); }
   xJFIF::WriteSOS(Buffer, m_SOS);
 
   xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
+
+  //xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt2 : ConstCmpCoeffsScan); For Double RDOQ Modified
 
   tTimePoint TP5 = m_GatherTimeStats ? tClock::now() : tTimePoint();
   

@@ -56,7 +56,7 @@ protected:
   int16*  m_CmpCoeffsScan    [c_NC];
   int16*  m_CmpCoeffsScanAux [c_NC];
   int16*  m_CmpCoeffsScanOpt [c_NC];
-  int16* m_CmpCoeffsScanOpt2[c_NC];
+  int16*  m_CmpCoeffsScanOpt2 [c_NC];
   xPicYUV m_PicRec;
 
   xByteBuffer m_EntropyBuffer;
