@@ -304,7 +304,7 @@ void xAppJPEG::createProcessors()
     if(m_Decode)
     {
       m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
-      m_DecoderSimple.create();      
+      m_DecoderSimple.create();
       m_DecoderSimple.setGatherTimeStats(m_PrintDebug);
     }
     break;
@@ -321,7 +321,7 @@ void xAppJPEG::createProcessors()
     if(m_Decode)
     {
       m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
-      m_DecoderSimple.create();      
+      m_DecoderSimple.create();
       m_DecoderSimple.setGatherTimeStats(m_PrintDebug);
     }
     break;

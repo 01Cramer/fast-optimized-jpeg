@@ -95,8 +95,8 @@ int32 xJFIF::xQuantTable::Emit(xByteBuffer* Output) const
 }
 void xJFIF::xQuantTable::Init(uint8 Idx, eCmp Cmp, int32 Quality, eQTLa QuantTabLayout)
 {
-  m_Precision        = 0;
-  m_Idx              = Idx;
+  m_Precision = 0;
+  m_Idx       = Idx;
   m_Table.resize(64);
   xJPEG_Constants::GenerateQuantTable(m_Table.data(), Cmp, Quality, QuantTabLayout);
 }
