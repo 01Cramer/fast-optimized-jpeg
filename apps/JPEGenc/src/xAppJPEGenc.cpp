@@ -33,11 +33,12 @@ void xAppJPEG::registerCmdParams()
   //jpeg-specific
   m_CfgParser.addCmdParm("imp", "Implementation" , "", "Implementation" );
   m_CfgParser.addCmdParm("q"  , "Quality"        , "", "Quality"        );
-  m_CfgParser.addCmdParm("ri" , "RestartInterval", "", "RestartInterval");  
+  m_CfgParser.addCmdParm("ri" , "RestartInterval", "", "RestartInterval"); 
+  m_CfgParser.addCmdParm("oht", "OptimizeHuffTable", "", "OptimizeHuffTable");
+  m_CfgParser.addCmdParm("dr", "DoubleRDOQ", "", "DoubleRDOQ");
   //rdoq-specific
   m_CfgParser.addCmdParm("rol", "OptimizeLuma"     , "", "OptimizeLuma"     );
   m_CfgParser.addCmdParm("roc", "OptimizeChroma"   , "", "OptimizeChroma"   );
-  m_CfgParser.addCmdParm("oht", "OptimizeHuffTable", "", "OptimizeHuffTable");
   m_CfgParser.addCmdParm("rpz", "ProcessZeroCoeffs", "", "ProcessZeroCoeffs");
   m_CfgParser.addCmdParm("rnp", "NumBlockOptPasses", "", "NumBlockOptPasses");
   m_CfgParser.addCmdParm("qtl", "QuantTabLayout"   , "", "QuantTabLayout"   );
@@ -105,10 +106,11 @@ bool xAppJPEG::readConfiguration()
 
   m_NumberOfFrames = m_CfgParser.getParam1stArg("NumberOfFrames", -1             );  
   //jpeg-specific
-  m_Implementation  = m_CfgParser.getParam1stArg("Implementation"  , 1 );
-  m_Quality         = m_CfgParser.getParam1stArg("Quality"         , 99);
-  m_RestartInterval = m_CfgParser.getParam1stArg("RestartInterval" , 0 );
+  m_Implementation    = m_CfgParser.getParam1stArg("Implementation"  , 1 );
+  m_Quality           = m_CfgParser.getParam1stArg("Quality"         , 99);
+  m_RestartInterval   = m_CfgParser.getParam1stArg("RestartInterval" , 0 );
   m_OptimizeHuffTable = m_CfgParser.getParam1stArg("OptimizeHuffTable", 1);
+  m_DoubleRDOQ        = m_CfgParser.getParam1stArg("DoubleRDOQ", 0);
   //rdoq-specific
   m_OptimizeLuma      = m_CfgParser.getParam1stArg("OptimizeLuma"     , 1);
   m_OptimizeChroma    = m_CfgParser.getParam1stArg("OptimizeChroma"   , 1);
@@ -156,6 +158,7 @@ std::string xAppJPEG::formatConfiguration()
   Config += fmt::format("Quality           = {}\n", m_Quality        );
   Config += fmt::format("RestartInterval   = {}\n", m_RestartInterval);
   Config += fmt::format("OptimizeHuffTable = {}\n", m_OptimizeHuffTable);
+  Config += fmt::format("DoubleRDOQ        = {}\n", m_DoubleRDOQ);
   //rdoq-specific
   Config += fmt::format("OptimizeLuma      = {}\n", m_OptimizeLuma     );
   Config += fmt::format("OptimizeChroma    = {}\n", m_OptimizeChroma   );
@@ -316,7 +319,7 @@ void xAppJPEG::createProcessors()
     m_EncoderRDOQ.initEntropy(m_RestartInterval);
     m_EncoderRDOQ.setMarkerEmit(true, true, true);
     m_EncoderRDOQ.setHuffmanOptimization(m_OptimizeHuffTable);
-    m_EncoderRDOQ.setRDOQ(m_OptimizeLuma, m_OptimizeChroma, m_ProcessZeroCoeffs, m_NumBlockOptPasses);
+    m_EncoderRDOQ.setRDOQ(m_OptimizeLuma, m_OptimizeChroma, m_ProcessZeroCoeffs, m_NumBlockOptPasses, m_DoubleRDOQ);
     m_EncoderRDOQ.setGatherTimeStats(m_PrintDebug);
     if(m_Decode)
     {

@@ -50,6 +50,7 @@ public:
   int32       m_Quality        ;
   int32       m_RestartInterval;
   int32       m_OptimizeHuffTable;
+  int32       m_DoubleRDOQ;
   //rdoq-specific
   int32       m_OptimizeLuma     ;
   int32       m_OptimizeChroma   ;

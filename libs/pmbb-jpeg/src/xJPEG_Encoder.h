@@ -35,6 +35,7 @@ protected:
   bool    m_ProcessZeroCoeffs = false;
   int32   m_NumBlockOptPasses = 0;
   flt64V4 m_Lambda            = { 1.0, 1.0, 1.0, 1.0 };
+  int8   m_DoubleRDOQ = 0;
   //Huffman optimization
   bool m_OptimizeHuffTable = false;
 
@@ -78,7 +79,7 @@ public:
   void   initEntropy    (int32 RestartInterval);
   void   setMarkerEmit  (bool EmitAPP0, bool EmitQuantTabs, bool EmitHuffmanTabs);
   void   setHuffmanOptimization(bool OptimizeHuffman);
-  void   setRDOQ        (bool OptimizeLuma, bool OptimizeChroma, bool ProcessZeroCoeffs, int32 NumBlockOptPasses);
+  void   setRDOQ        (bool OptimizeLuma, bool OptimizeChroma, bool ProcessZeroCoeffs, int32 NumBlockOptPasses, int8 DoubleRDOQ);
   
   void   encode(const xPicYUV* InputPicture, xByteBuffer* OutputBuffer);
 

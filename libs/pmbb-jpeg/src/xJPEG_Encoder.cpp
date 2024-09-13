@@ -124,13 +124,14 @@ void xAdvancedEncoder::setHuffmanOptimization(bool OptimizeHuffman)
 {
   m_OptimizeHuffTable = OptimizeHuffman;
 }
-void xAdvancedEncoder::setRDOQ(bool OptimizeLuma, bool OptimizeChroma, bool ProcessZeroCoeffs, int32 NumBlockOptPasses)
+void xAdvancedEncoder::setRDOQ(bool OptimizeLuma, bool OptimizeChroma, bool ProcessZeroCoeffs, int32 NumBlockOptPasses, int8 DoubleRDOQ)
 { 
   m_UseRDOQ           = (OptimizeLuma || OptimizeChroma) && NumBlockOptPasses>0;
   m_OptimizeLuma      = OptimizeLuma;
   m_OptimizeChroma    = OptimizeChroma;
   m_ProcessZeroCoeffs = ProcessZeroCoeffs;
   m_NumBlockOptPasses = NumBlockOptPasses;
+  m_DoubleRDOQ = DoubleRDOQ;
   if (m_UseRDOQ) { m_EntropyEst.Init(m_HT); }
 }
 void xAdvancedEncoder::encode(const xPicYUV* InputPicture, xByteBuffer* OutputBuffer)
@@ -328,12 +329,12 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
 
     m_EntropyEnc.Init(m_HT);
 
-    //if (m_UseRDOQ)
-    //  m_EntropyEst.Init(m_HT);
+    if (m_UseRDOQ && m_DoubleRDOQ)
+      m_EntropyEst.Init(m_HT);
   }
 
-  /* Basic Double RDOQ
-  if (m_OptimizeHuffTable && m_UseRDOQ) {
+  //Basic Double RDOQ
+  if (m_DoubleRDOQ == 1 && m_OptimizeHuffTable && m_UseRDOQ) {
     //1st point
     xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_QuantMain);
     xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
@@ -408,10 +409,10 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
     m_HT[3].InitCustom(m_HuffConvTable[3].getHuffCode(), m_HuffConvTable[3].getHuffLen()); // Chroma AC
 
     m_EntropyEnc.Init(m_HT);
-  }*/
+  }
 
-  /* Double RDOQ modified
-  if (m_OptimizeHuffTable && m_UseRDOQ) {
+  //Modified Double RDOQ
+  if (m_DoubleRDOQ == 2 && m_UseRDOQ) {
     //1st point
     xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_QuantMain);
     xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
@@ -486,15 +487,17 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
     m_HT[3].InitCustom(m_HuffConvTable[3].getHuffCode(), m_HuffConvTable[3].getHuffLen()); // Chroma AC
 
     m_EntropyEnc.Init(m_HT);
-  }*/
-
+  }
 
   if (m_EmitHuffTabs) { xJFIF::WriteDHT(Buffer, m_HT); }
   xJFIF::WriteSOS(Buffer, m_SOS);
 
-  xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
-
-  //xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt2 : ConstCmpCoeffsScan); For Double RDOQ Modified
+  if (m_DoubleRDOQ == 2) {
+    xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt2 : ConstCmpCoeffsScan); //For Modified Double RDOQ
+  }
+  else {
+    xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
+  }
 
   tTimePoint TP5 = m_GatherTimeStats ? tClock::now() : tTimePoint();
   
