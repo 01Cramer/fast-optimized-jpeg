@@ -980,7 +980,7 @@ void xAdvancedEncoder::xCountSymbolOccurrences(const int16* CoeffsScanV[])
       }
     }
 
-    m_EntropyEnc.PrintSymbolStats();
+    //m_EntropyEnc.PrintSymbolStats();
   } 
 }
 
