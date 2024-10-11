@@ -146,6 +146,16 @@ void xAdvancedEncoder::encode(const xPicYUV* InputPicture, xByteBuffer* OutputBu
   xEncodePicture(OutputBuffer, InputPicture);
   xJFIF::WriteEOI(OutputBuffer);
 }
+void xAdvancedEncoder::setThreadPool(int32 NumThreads, int32 QueueSize)
+{
+    if (NumThreads == -1)
+    {
+        NumThreads = std::thread::hardware_concurrency();
+    }
+    xThreadPool* ThreadPool = new xThreadPool;
+    ThreadPool->create(NumThreads, QueueSize);
+    m_ThreadPool = ThreadPool;
+}
 xAdvancedEncoder::tDistBits xAdvancedEncoder::calcDistBits(const xPicYUV* Picture)
 {
   const int16* ConstCmpCoeffsTransOrg[] = { m_CmpCoeffsTransOrg[0], m_CmpCoeffsTransOrg[1], m_CmpCoeffsTransOrg[2], m_CmpCoeffsTransOrg[3] };
@@ -212,7 +222,7 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
 
   tTimePoint TP0 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  xFwdTransformPic(m_CmpCoeffsTransOrg, Picture);
+  xFwdTransformPicParallel(m_CmpCoeffsTransOrg, Picture);
 
   tTimePoint TP1 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
@@ -530,6 +540,28 @@ void xAdvancedEncoder::xFwdTransformPic(int16* CoeffsTransV[], const xPicYUV* Pi
   {
     xFwdTransformMCU(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_Idx);
   }
+}
+void xAdvancedEncoder::xFwdTransformPicParallel(int16* CoeffsTransV[], const xPicYUV* Picture)
+{
+    const uint16* CmpPtrV   [] = {Picture->getAddr  (eCmp::LM), Picture->getAddr  (eCmp::CB), Picture->getAddr  (eCmp::CR), nullptr};
+    const int32   CmpStrideV[] = {Picture->getStride(eCmp::LM), Picture->getStride(eCmp::CB), Picture->getStride(eCmp::CR),       0};
+
+    //loop over MCU Rows
+    for (int32 MCU_V = 0; MCU_V < m_NumMCUsInHeight; MCU_V++)
+    {
+        m_ThreadPool->addWaitingTask([this, CoeffsTransV, CmpPtrV, CmpStrideV, MCU_V](int32 /*ThreadIdx*/) mutable {
+            xFwdTransformMCURow(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_V);
+            });
+    }
+    m_ThreadPool->waitUntilTasksFinished(m_NumMCUsInHeight);
+}
+void xAdvancedEncoder::xFwdTransformMCURow(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row)
+{
+    //loop over MCUs in single row
+    for (int32 MCU_Idx_H = 0; MCU_Idx_H < m_NumMCUsInWidth; MCU_Idx_H++)
+    {
+        xFwdTransformMCU(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_Idx_H + (MCU_Row*m_NumMCUsInWidth));
+    }
 }
 void xAdvancedEncoder::xFwdTransformMCU(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx)
 {

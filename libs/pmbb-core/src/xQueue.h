@@ -75,14 +75,14 @@ void xQueue<XXX>::EnqueueWait(XXX Data)
 	while (m_Queue.size() >= m_QueueSize) { m_EnqueueConditionVariable.wait(LockManager, [&] { return m_Queue.size() < m_QueueSize; }); }
 	m_Queue.push(Data);
 	LockManager.unlock();
-	m_DequeueConditionVariable.notify_all();
+	m_DequeueConditionVariable.notify_one();
 }
 
 template <class XXX>
 void xQueue<XXX>::DequeueWait(XXX& Data)
 {
 	std::unique_lock<std::mutex> LockManager(m_Mutex);
-	while (m_Queue.empty()) { m_DequeueConditionVariable.wait(LockManager, [&] { return !m_Queue.empty(); }) }
+	while (m_Queue.empty()) { m_DequeueConditionVariable.wait(LockManager, [&] { return !m_Queue.empty(); }); }
 	Data = m_Queue.front();
 	m_Queue.pop();
 	LockManager.unlock();

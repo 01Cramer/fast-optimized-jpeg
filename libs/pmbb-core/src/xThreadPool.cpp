@@ -41,7 +41,7 @@ uint32 xThreadPool::xThreadFunc()
 	return EXIT_SUCCESS;
 }
 
-void xThreadPool::addWaitingTask(std::function<void(int32)> Function) 
+void xThreadPool::addWaitingTask(std::function<void(int32)> Function)
 {
 	xPoolTask* Task = m_UnusedTasks.top();
 	m_UnusedTasks.pop();

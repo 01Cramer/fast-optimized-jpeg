@@ -11,6 +11,7 @@
 #include "xJPEG_Quant.h"
 #include "xJPEG_Entropy.h"
 #include <array>
+#include "xThreadPool.h"
 
 namespace PMBB_NAMESPACE::JPEG {
 
@@ -47,6 +48,8 @@ protected:
   xEntropyEstimator m_EntropyEst;
   xHuffConvertedTable m_HuffConvTable[xJPEG_Constants::c_MaxHuffTabs];
   xHuffGeneratedTable m_HuffGenTable;
+  
+  xThreadPool*        m_ThreadPool = nullptr;
  
   //Buffers
   xPicYUV* m_PicYCbCr444 = nullptr;
@@ -83,6 +86,9 @@ public:
   
   void   encode(const xPicYUV* InputPicture, xByteBuffer* OutputBuffer);
 
+  void  setThreadPool(int32 NumThreads, int32 QueueSize);
+  xThreadPool* getThreadPool() { return m_ThreadPool; }
+
   tDistBits calcDistBits(const xPicYUV* Picture);
 
   std::string formatAndResetStats(const std::string Prefix);
@@ -92,7 +98,9 @@ protected:
   int64V4 xCalcPicSSDs    (const xPicYUV* Tst, const xPicYUV* Ref);
 
   void xFwdTransformPic(int16* CoeffsTransV[], const xPicYUV* Picture);
+  void xFwdTransformPicParallel(int16* CoeffsTransV[], const xPicYUV* Picture);
   void xFwdTransformMCU(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx);
+  void xFwdTransformMCURow(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row);
   void xInvTransformPic(xPicYUV* Picture, const int16* CoeffsTransV[]);
   void xInvTransformMCU(uint16* CmpPtrV[], const int32 CmpStrideV[], const int16* CoeffsTransV[], int32 MCU_Idx);
 

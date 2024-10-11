@@ -321,6 +321,7 @@ void xAppJPEG::createProcessors()
     m_EncoderRDOQ.setHuffmanOptimization(m_OptimizeHuffTable);
     m_EncoderRDOQ.setRDOQ(m_OptimizeLuma, m_OptimizeChroma, m_ProcessZeroCoeffs, m_NumBlockOptPasses, m_DoubleRDOQ);
     m_EncoderRDOQ.setGatherTimeStats(m_PrintDebug);
+    m_EncoderRDOQ.setThreadPool(m_NumberOfThreads, m_PictureSize[0]*m_PictureSize[1]);
     if(m_Decode)
     {
       m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
@@ -449,7 +450,11 @@ xAppJPEG::eRes xAppJPEG::processAllFrames()
 
     if(m_PrintDebug) { fmt::print("\n"); }
   }
-
+  if (m_Implementation == 1)
+  {
+      m_EncoderRDOQ.getThreadPool()->destroy();
+      delete m_EncoderRDOQ.getThreadPool();
+  }
   return eRes::Good;
 }
 
