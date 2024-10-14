@@ -223,10 +223,12 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
   tTimePoint TP0 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
   xFwdTransformPicParallel(m_CmpCoeffsTransOrg, Picture);
+  //xFwdTransformPic(m_CmpCoeffsTransOrg, Picture);
 
   tTimePoint TP1 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  xFwdQuantScanPic(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
+  xFwdQuantScanPicParallel(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
+  //xFwdQuantScanPic(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
 
   tTimePoint TP2 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
@@ -541,28 +543,6 @@ void xAdvancedEncoder::xFwdTransformPic(int16* CoeffsTransV[], const xPicYUV* Pi
     xFwdTransformMCU(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_Idx);
   }
 }
-void xAdvancedEncoder::xFwdTransformPicParallel(int16* CoeffsTransV[], const xPicYUV* Picture)
-{
-    const uint16* CmpPtrV   [] = {Picture->getAddr  (eCmp::LM), Picture->getAddr  (eCmp::CB), Picture->getAddr  (eCmp::CR), nullptr};
-    const int32   CmpStrideV[] = {Picture->getStride(eCmp::LM), Picture->getStride(eCmp::CB), Picture->getStride(eCmp::CR),       0};
-
-    //loop over MCU Rows
-    for (int32 MCU_V = 0; MCU_V < m_NumMCUsInHeight; MCU_V++)
-    {
-        m_ThreadPool->addWaitingTask([this, CoeffsTransV, CmpPtrV, CmpStrideV, MCU_V](int32 /*ThreadIdx*/) mutable {
-            xFwdTransformMCURow(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_V);
-            });
-    }
-    m_ThreadPool->waitUntilTasksFinished(m_NumMCUsInHeight);
-}
-void xAdvancedEncoder::xFwdTransformMCURow(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row)
-{
-    //loop over MCUs in single row
-    for (int32 MCU_Idx_H = 0; MCU_Idx_H < m_NumMCUsInWidth; MCU_Idx_H++)
-    {
-        xFwdTransformMCU(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_Idx_H + (MCU_Row*m_NumMCUsInWidth));
-    }
-}
 void xAdvancedEncoder::xFwdTransformMCU(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx)
 {
   //calculate MCU position
@@ -604,6 +584,37 @@ void xAdvancedEncoder::xFwdTransformMCU(int16* CoeffsTransV[], const uint16* Cmp
       }
     }
   }
+}
+void xAdvancedEncoder::xFwdTransformPicParallel(int16* CoeffsTransV[], const xPicYUV* Picture)
+{
+    const uint16* CmpPtrV[] = { Picture->getAddr(eCmp::LM), Picture->getAddr(eCmp::CB), Picture->getAddr(eCmp::CR), nullptr };
+    const int32   CmpStrideV[] = { Picture->getStride(eCmp::LM), Picture->getStride(eCmp::CB), Picture->getStride(eCmp::CR),       0 };
+
+    //loop over MCU Rows
+    for (int32 MCU_V = 0; MCU_V < m_NumMCUsInHeight; MCU_V++)
+    {
+        m_ThreadPool->addWaitingTask([this, CoeffsTransV, &CmpPtrV, CmpStrideV, MCU_V](int32 /*ThreadIdx*/)
+            {
+                xFwdTransformMCURow(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_V);
+            });
+    }
+    m_ThreadPool->waitUntilTasksFinished(m_NumMCUsInHeight);
+}
+void xAdvancedEncoder::xFwdTransformMCURow(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row)
+{
+    //loop over MCUs in single row
+    for (int32 MCU_Idx_H = 0; MCU_Idx_H < m_NumMCUsInWidth; MCU_Idx_H++)
+    {
+        xFwdTransformMCU(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_Idx_H + (MCU_Row * m_NumMCUsInWidth));
+    }
+}
+void xAdvancedEncoder::xFwdTransformMCUTwoRows(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row) // Just testing need to add case if height % 2 != 0
+{
+    //loop over MCUs in two rows
+    for (int32 MCU_Idx_H = 0; MCU_Idx_H < 2 * m_NumMCUsInWidth; MCU_Idx_H++)
+    {
+        xFwdTransformMCU(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_Idx_H + (MCU_Row * m_NumMCUsInWidth));
+    }
 }
 void xAdvancedEncoder::xInvTransformPic(xPicYUV* Picture, const int16* CoeffsTransV[])
 {
@@ -679,6 +690,74 @@ void xAdvancedEncoder::xFwdQuantScanCmp(int16* CoeffsScan, const int16* CoeffsTr
     Quant.QuantScale(CoeffsQuant, CoeffsTrans + BlockOffset);
     xScan::Scan(CoeffsScan + BlockOffset, CoeffsQuant);
   }
+}
+void xAdvancedEncoder::xFwdQuantScanPicParallel(int16* CoeffsScanV[], const int16* CoeffsTransV[], const xQuantizerSet& Quant) // if xFwdQuantScanCmp in lambda than safe else -> need to add assertions on 4:2:0 4:4:4 etc
+{
+    for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
+    {
+        int32 QuantTabIdx = m_SOF0.getQuantTableId(eCmp(CmpIdx));
+        xFwdQuantScanCmpParallel(CoeffsScanV[CmpIdx], CoeffsTransV[CmpIdx], m_NumBlocks[CmpIdx], Quant.getQuantizer(QuantTabIdx), CmpIdx, m_NumMCUsInHeight, m_NumMCUsInWidth, m_ThreadPool);
+    }
+}
+void xAdvancedEncoder::xFwdQuantScanPicCmpParallel(int16* CoeffsScanV[], const int16* CoeffsTransV[], const xQuantizerSet& Quant) // if xFwdQuantScanCmp in lambda than safe else -> need to add assertions on 4:2:0 4:4:4 etc
+{
+    for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
+    {
+        int32 QuantTabIdx = m_SOF0.getQuantTableId(eCmp(CmpIdx));
+        m_ThreadPool->addWaitingTask([this, CoeffsScanV, CoeffsTransV, QuantTabIdx, CmpIdx, &Quant](int32 /*Thread*/)
+            {
+                xFwdQuantScanCmpParallel(CoeffsScanV[CmpIdx], CoeffsTransV[CmpIdx], m_NumBlocks[CmpIdx], Quant.getQuantizer(QuantTabIdx), CmpIdx,  m_NumMCUsInHeight, m_NumMCUsInWidth, m_ThreadPool);
+            });
+    }
+    m_ThreadPool->waitUntilTasksFinished(m_NumOfComponents);
+}
+void xAdvancedEncoder::xFwdQuantScanCmpParallel(int16* CoeffsScan, const int16* CoeffsTrans, int32 NumBlocks, const xQuantizer& Quant, int32 CmpIdx, int32 m_NumMCUsInHeight, int32 m_NumMCUsInWidth, xThreadPool *m_ThreadPool)
+{
+    if (CmpIdx == 0)
+    {
+        for (int32 RowIdx = 0; RowIdx < m_NumMCUsInHeight; RowIdx++)
+        {
+            m_ThreadPool->addWaitingTask([CoeffsScan, CoeffsTrans, &Quant, CmpIdx, RowIdx, m_NumMCUsInWidth](int32 /*ThreadIdx*/)
+            {
+                xFwdQuantScanCmpBlockRow(CoeffsScan, CoeffsTrans, Quant, CmpIdx, RowIdx, m_NumMCUsInWidth);
+            });
+        }
+        m_ThreadPool->waitUntilTasksFinished(m_NumMCUsInHeight);
+    }
+    else
+    {
+        for (int32 RowIdx = 0; RowIdx < m_NumMCUsInHeight; RowIdx++)
+        {
+            m_ThreadPool->addWaitingTask([CoeffsScan, CoeffsTrans, &Quant, CmpIdx, RowIdx, m_NumMCUsInWidth](int32 /*ThreadIdx*/)
+                {
+                    xFwdQuantScanCmpBlockRow(CoeffsScan, CoeffsTrans, Quant, CmpIdx, RowIdx, m_NumMCUsInWidth);
+                });
+        }
+        m_ThreadPool->waitUntilTasksFinished(m_NumMCUsInHeight);
+    }
+}
+void xAdvancedEncoder::xFwdQuantScanCmpBlockRow(int16* CoeffsScan, const int16* CoeffsTrans, const xQuantizer& Quant, int32 CmpIdx, int32 RowIdx, int32 m_NumMCUsInWidth)
+{
+    int16 CoeffsQuant[c_BA];
+
+    if (CmpIdx == 0)
+    {
+        for (int32 BlockIdx = 0; BlockIdx < m_NumMCUsInWidth*4; BlockIdx++)
+        {
+            const int32 BlockOffset = BlockIdx + (RowIdx * (m_NumMCUsInWidth * 4)) << xJPEG_Constants::c_Log2BlockArea;
+            Quant.QuantScale(CoeffsQuant, CoeffsTrans + BlockOffset);
+            xScan::Scan(CoeffsScan + BlockOffset, CoeffsQuant);
+        }
+    }
+    else
+    {
+        for (int32 BlockIdx = 0; BlockIdx < m_NumMCUsInWidth; BlockIdx++)
+        {
+            const int32 BlockOffset = BlockIdx + (RowIdx * m_NumMCUsInWidth) << xJPEG_Constants::c_Log2BlockArea;
+            Quant.QuantScale(CoeffsQuant, CoeffsTrans + BlockOffset);
+            xScan::Scan(CoeffsScan + BlockOffset, CoeffsQuant);
+        }
+    }
 }
 void xAdvancedEncoder::xInvScanQuantPic(int16* CoeffsTransV[], const int16* CoeffsScanV[], const xQuantizerSet& Quant)
 {

@@ -101,13 +101,18 @@ protected:
   void xFwdTransformPicParallel(int16* CoeffsTransV[], const xPicYUV* Picture);
   void xFwdTransformMCU(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx);
   void xFwdTransformMCURow(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row);
+  void xFwdTransformMCUTwoRows(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row);
   void xInvTransformPic(xPicYUV* Picture, const int16* CoeffsTransV[]);
   void xInvTransformMCU(uint16* CmpPtrV[], const int32 CmpStrideV[], const int16* CoeffsTransV[], int32 MCU_Idx);
 
-  void        xFwdQuantScanPic(int16* CoeffScanV [], const int16* CoeffTransV[], const xQuantizerSet& Quant);
-  static void xFwdQuantScanCmp(int16* CoeffScan    , const int16* CoeffTrans   , int32 NumBlocks, const xQuantizer& Quant);
-  void        xInvScanQuantPic(int16* CoeffTransV[], const int16* CoeffScanV[] , const xQuantizerSet& Quant);
-  static void xInvScanQuantCmp(int16* CoeffTrans   , const int16* CoeffScan    , int32 NumBlocks, const xQuantizer& Quant);
+  void        xFwdQuantScanPic        (int16* CoeffScanV [], const int16* CoeffTransV[], const xQuantizerSet& Quant);
+  void        xFwdQuantScanPicParallel(int16* CoeffsScanV[], const int16* CoeffsTransV[], const xQuantizerSet& Quant);
+  void        xFwdQuantScanPicCmpParallel(int16* CoeffScanV[], const int16* CoeffTransV[], const xQuantizerSet& Quant);
+  static void xFwdQuantScanCmp        (int16* CoeffScan    , const int16* CoeffTrans   , int32 NumBlocks, const xQuantizer& Quant);
+  static void xFwdQuantScanCmpParallel(int16* CoeffsScan, const int16* CoeffsTrans, int32 NumBlocks, const xQuantizer& Quant, int32 CmpIdx, int32 m_NumMCUsInHeight, int32 m_NumMCUsInWidth, xThreadPool *m_ThreadPool);
+  static void xFwdQuantScanCmpBlockRow(int16* CoeffsScan, const int16* CoeffsTrans, const xQuantizer& Quant, int32 CmpIdx, int32 RowIdx, int32 m_NumMCUsInWidth);
+  void        xInvScanQuantPic        (int16* CoeffTransV[], const int16* CoeffScanV[] , const xQuantizerSet& Quant);
+  static void xInvScanQuantCmp        (int16* CoeffTrans   , const int16* CoeffScan    , int32 NumBlocks, const xQuantizer& Quant);
 
   int64V4 xHuffEstPic(const int16* CoeffsScanV[]);
   int64V4 xHuffEstSlc(const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast);
