@@ -108,6 +108,22 @@ void xAdvancedEncoder::initEntropy(int32 RestartInterval)
   m_EntropyEnc.Init(m_HT);
   m_EntropyEst.Init(m_HT);
 
+  if (m_RestartInterval != 0)
+  {
+      const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
+      m_ParallelEntropyEnc = new xEntropyEncoder [NumberOfSlices];
+      for(int16 i = 0; i < NumberOfSlices; i++)
+      {
+          m_ParallelEntropyEnc[i].Init(m_HT);
+      }
+
+      m_TmpSliceBuffer = new xByteBuffer[NumberOfSlices];
+      for (int16 i = 0; i < NumberOfSlices; i++)
+      {
+          m_TmpSliceBuffer[i].create(((m_PictureSize.getMul() * 4) + NumberOfSlices - 1) / NumberOfSlices); // ceil function for memory safety
+      }
+  }
+  
   m_NumMCUsInSlice = RestartInterval != 0 ? RestartInterval : m_NumMCUsInArea;
   int32 NumBlocksInMCU = 0;
   for(int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++) { NumBlocksInMCU += m_SampFactorHor[CmpIdx] * m_SampFactorVer[CmpIdx]; }
@@ -222,13 +238,13 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
 
   tTimePoint TP0 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  xFwdTransformPicParallel(m_CmpCoeffsTransOrg, Picture);
-  //xFwdTransformPic(m_CmpCoeffsTransOrg, Picture);
+  //xFwdTransformPicParallel(m_CmpCoeffsTransOrg, Picture);
+  xFwdTransformPic(m_CmpCoeffsTransOrg, Picture);
 
   tTimePoint TP1 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  xFwdQuantScanPicParallel(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
-  //xFwdQuantScanPic(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
+  //xFwdQuantScanPicParallel(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
+  xFwdQuantScanPic(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
 
   tTimePoint TP2 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
@@ -340,7 +356,13 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
     m_HT[3].InitCustom(m_HuffConvTable[3].getHuffCode(), m_HuffConvTable[3].getHuffLen()); // Chroma AC
 
     m_EntropyEnc.Init(m_HT);
-
+    if (m_RestartInterval != 0) {
+        const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
+        for (int16 i = 0; i < NumberOfSlices; i++)
+        {
+            m_ParallelEntropyEnc[i].Init(m_HT);
+        }
+    }
     if (m_UseRDOQ && m_DoubleRDOQ)
       m_EntropyEst.Init(m_HT);
   }
@@ -995,52 +1017,99 @@ void xAdvancedEncoder::xOptimizeBLK(int16* OptCoeffScan, const int16* CoeffsScan
   //int32 TestBits = m_EntropyEst.EstimateBlock(TmpCoeffsScan, CmpId, HuffTabIdDC, HuffTabIdAC);
   memcpy(OptCoeffScan, TmpCoeffsScan, c_BA * sizeof(int16));
 }
-
 void xAdvancedEncoder::xHuffEncPic(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[])
 {
-  if(m_RestartInterval == 0) //no division - encode entire picture at once
-  {
-    xHuffEncSlc(OutputBuffer, CoeffsScanV, 0, m_NumMCUsInArea - 1);
-  }
-  else //divide picture into independent slices
-  {
-    for(int32 SliceIdx = 0, MCU_IdxFirst = 0; MCU_IdxFirst < m_NumMCUsInArea; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
+    if (m_RestartInterval == 0) //no division - encode entire picture at once
     {
-      int32 MCU_IdxLast = xMin(m_NumMCUsInArea, MCU_IdxFirst + m_RestartInterval) - 1;
-      xHuffEncSlc(OutputBuffer, CoeffsScanV, MCU_IdxFirst, MCU_IdxLast);
-      if(MCU_IdxLast != m_NumMCUsInArea - 1) { xJFIF::WriteRST(OutputBuffer, (uint8)((uint32)SliceIdx & (uint32)0x07)); }
+        xHuffEncSlc(OutputBuffer, CoeffsScanV, 0, m_NumMCUsInArea - 1);
     }
-  }
+    else //divide picture into independent slices
+    {
+        for (int32 SliceIdx = 0, MCU_IdxFirst = 0; MCU_IdxFirst < m_NumMCUsInArea; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
+        {
+            int32 MCU_IdxLast = xMin(m_NumMCUsInArea, MCU_IdxFirst + m_RestartInterval) - 1;
+            xHuffEncSlc(OutputBuffer, CoeffsScanV, MCU_IdxFirst, MCU_IdxLast);
+            if (MCU_IdxLast != m_NumMCUsInArea - 1) { xJFIF::WriteRST(OutputBuffer, (uint8)((uint32)SliceIdx & (uint32)0x07)); }
+        }
+    }
 }
 void xAdvancedEncoder::xHuffEncSlc(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast)
 {
-  tTimePoint TP0 = m_GatherTimeStats ? tClock::now() : tTimePoint();
+    tTimePoint TP0 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  m_EntropyBuffer.reset();
-  m_EntropyEnc.StartSlice(&m_EntropyBuffer);
+    m_EntropyBuffer.reset();
+    m_EntropyEnc.StartSlice(&m_EntropyBuffer);
 
-  //loop over MCUs
-  for(int32 MCU_Idx = MCU_IdxFirst; MCU_Idx <= MCU_IdxLast; MCU_Idx++)
-  {
-    xHuffEncMCU(CoeffsScanV, MCU_Idx);
-  }
+    //loop over MCUs
+    for (int32 MCU_Idx = MCU_IdxFirst; MCU_Idx <= MCU_IdxLast; MCU_Idx++)
+    {
+        xHuffEncMCU(CoeffsScanV, MCU_Idx);
+    }
 
-  m_EntropyEnc.FinishSlice();
+    m_EntropyEnc.FinishSlice();
 
-  tTimePoint TP1 = m_GatherTimeStats ? tClock::now() : tTimePoint();
+    tTimePoint TP1 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  //copy to output and add stuffing
-  xJFIF::AddStuffing(OutputBuffer, &m_EntropyBuffer);
+    //copy to output and add stuffing
+    xJFIF::AddStuffing(OutputBuffer, &m_EntropyBuffer);
 
-  tTimePoint TP2 = m_GatherTimeStats ? tClock::now() : tTimePoint();
+    tTimePoint TP2 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  if(m_GatherTimeStats)
-  {
-    m_TotalSliceIters   += 1;
-    m_TotalEntropyTime  += TP2 - TP0;
-    m_TotalStuffingTime += TP2 - TP1;
-  }
+    if (m_GatherTimeStats)
+    {
+        m_TotalSliceIters += 1;
+        m_TotalEntropyTime += TP2 - TP0;
+        m_TotalStuffingTime += TP2 - TP1;
+    }
+}
+void xAdvancedEncoder::xHuffEncPicParallel(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[])
+{
+    if (m_RestartInterval == 0) //no division - encode entire picture at once
+    {
+        xHuffEncSlc(OutputBuffer, CoeffsScanV, 0, m_NumMCUsInArea - 1);
+    }
+    else //divide picture into independent slices
+    {
+        const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval; // ceil function for memory safety
+        for (int32 SliceIdx = 0, MCU_IdxFirst = 0; SliceIdx < NumberOfSlices; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
+        {
+            int32 MCU_IdxLast = xMin(m_NumMCUsInArea, MCU_IdxFirst + m_RestartInterval) - 1;
+            m_ThreadPool->addWaitingTask([this, SliceIdx, CoeffsScanV, MCU_IdxFirst, MCU_IdxLast](int32 /*ThreadIdx*/)
+                {
+                    xHuffEncSlcParallel(SliceIdx, CoeffsScanV, MCU_IdxFirst, MCU_IdxLast);
+                });
+        }
+        m_ThreadPool->waitUntilTasksFinished(NumberOfSlices);
+        for (int16 i = 0; i < NumberOfSlices; i++) // copy tmpbuffer to output buffer
+        {
+            //copy to output and add stuffing
+            xJFIF::AddStuffing(OutputBuffer, &m_TmpSliceBuffer[i]);
+            if (i != NumberOfSlices - 1) { xJFIF::WriteRST(OutputBuffer, (uint8)((uint32)i & (uint32)0x07)); }
+        }
+    }
+}
+void xAdvancedEncoder::xHuffEncSlcParallel(int32 SliceIdx, const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast)
+{
+    tTimePoint TP0 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
+    m_TmpSliceBuffer[SliceIdx].reset();
+    m_ParallelEntropyEnc[SliceIdx].StartSlice(&m_TmpSliceBuffer[SliceIdx]);
+
+    //loop over MCUs
+    for (int32 MCU_Idx = MCU_IdxFirst; MCU_Idx <= MCU_IdxLast; MCU_Idx++)
+    {
+        xHuffEncMCUParallel(SliceIdx, CoeffsScanV, MCU_Idx);
+    }
+
+    m_ParallelEntropyEnc[SliceIdx].FinishSlice();
+
+    tTimePoint TP1 = m_GatherTimeStats ? tClock::now() : tTimePoint();
+
+    if (m_GatherTimeStats)
+    {
+        m_TotalSliceIters += 1;
+        m_TotalEntropyTime += TP1 - TP0;
+    }
 }
 void xAdvancedEncoder::xHuffEncMCU(const int16* CoeffsScanV[], int32 MCU_Idx)
 {
@@ -1061,6 +1130,26 @@ void xAdvancedEncoder::xHuffEncMCU(const int16* CoeffsScanV[], int32 MCU_Idx)
       }
     }
   }
+}
+void xAdvancedEncoder::xHuffEncMCUParallel(int32 SliceIdx, const int16* CoeffsScanV[], int32 MCU_Idx)
+{
+    //estimate blocks
+    for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
+    {
+        int32 HuffTabIdDC = m_SOS.getHuffTableIdDC(eCmp(CmpIdx));
+        int32 HuffTabIdAC = m_SOS.getHuffTableIdAC(eCmp(CmpIdx));
+
+        int32 BlockIdx = MCU_Idx * m_SampFactorVer[CmpIdx] * m_SampFactorHor[CmpIdx];
+        for (int32 V = 0; V < m_SampFactorVer[CmpIdx]; V++)
+        {
+            for (int32 H = 0; H < m_SampFactorHor[CmpIdx]; H++)
+            {
+                const int32 CoeffScanOffset = BlockIdx << xJPEG_Constants::c_Log2BlockArea;
+                m_ParallelEntropyEnc[SliceIdx].EncodeBlock(CoeffsScanV[CmpIdx] + CoeffScanOffset, eCmp(CmpIdx), HuffTabIdDC, HuffTabIdAC);
+                BlockIdx++;
+            }
+        }
+    }
 }
 void xAdvancedEncoder::xCountSymbolOccurrences(const int16* CoeffsScanV[])
 {

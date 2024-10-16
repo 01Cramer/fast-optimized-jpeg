@@ -45,6 +45,7 @@ protected:
   xQuantizerSet     m_QuantAuxD;
   xQuantizerSet     m_QuantAuxI;
   xEntropyEncoder   m_EntropyEnc;
+  xEntropyEncoder*  m_ParallelEntropyEnc = nullptr;
   xEntropyEstimator m_EntropyEst;
   xHuffConvertedTable m_HuffConvTable[xJPEG_Constants::c_MaxHuffTabs];
   xHuffGeneratedTable m_HuffGenTable;
@@ -63,7 +64,8 @@ protected:
   int16*  m_CmpCoeffsScanOpt2 [c_NC];
   xPicYUV m_PicRec;
 
-  xByteBuffer m_EntropyBuffer;
+  xByteBuffer  m_EntropyBuffer;
+  xByteBuffer* m_TmpSliceBuffer = nullptr;
 
   //Profiling
   tDuration  m_TotalTransformTime = (tDuration)0;
@@ -87,7 +89,10 @@ public:
   void   encode(const xPicYUV* InputPicture, xByteBuffer* OutputBuffer);
 
   void  setThreadPool(int32 NumThreads, int32 QueueSize);
-  xThreadPool* getThreadPool() { return m_ThreadPool; }
+  
+  xThreadPool*     getThreadPool        () { return m_ThreadPool; }
+  xByteBuffer*     getTmpSliceBuffer    () { return m_TmpSliceBuffer; }
+  xEntropyEncoder* getParallelEntropyEnc() { return m_ParallelEntropyEnc; }
 
   tDistBits calcDistBits(const xPicYUV* Picture);
 
@@ -125,8 +130,11 @@ protected:
   uint64 xCalcDistBLK(const int16* ScanCoeffs, const uint16* SamplesOrg, int32 QuantTabId);
 
   void xHuffEncPic(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[]);
+  void xHuffEncPicParallel(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[]);
   void xHuffEncSlc(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast);
+  void xHuffEncSlcParallel(int32 SliceIdx, const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast);
   void xHuffEncMCU(const int16* CoeffsScanV[], int32 MCU_Idx);
+  void xHuffEncMCUParallel(int32 SliceIdx, const int16* CoeffsScanV[], int32 MCU_Idx);
 
   void xCountSymbolOccurrences(const int16* CoeffsScanV[]);
   void xCountSymbolOccurrencesMCU(const int16* CoeffsScanV[], int32 MCU_Idx);

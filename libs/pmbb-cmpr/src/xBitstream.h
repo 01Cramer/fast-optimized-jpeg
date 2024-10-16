@@ -33,7 +33,7 @@ public:
 
   xByteBuffer* getByteBuffer   (                       ) { return m_ByteBuffer; }
   bool         bindByteBuffer  (xByteBuffer* ByteBuffer) { if(m_ByteBuffer != nullptr) { return false; } else { m_ByteBuffer = ByteBuffer; return true; } }
-  xByteBuffer* unbindByteBuffer(                       ) { if(m_ByteBuffer != nullptr) { return nullptr; } else { xByteBuffer* Tmp = m_ByteBuffer; m_ByteBuffer = nullptr; return Tmp; } } 
+  xByteBuffer* unbindByteBuffer(                       ) { if(m_ByteBuffer != nullptr) { return nullptr; } else { xByteBuffer* Tmp = m_ByteBuffer; m_ByteBuffer = nullptr; return Tmp; } } // potential bug, I think conditon should be m_ByteBuffer == nullptr
   virtual void init() = 0;
 
   bool   getIsByteAligned()           { xCheckAlignment(); return m_ByteAligned; }   
