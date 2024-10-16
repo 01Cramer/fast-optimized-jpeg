@@ -87,7 +87,7 @@ public:
   void         writeBit  (uint32 Bit);
   void         writeBits (uint32 Bits, uint32 NumberOfBits);
   void         writeByte (uint32 Byte);  
-  void         writeAlign(uint32 Bits);
+  uint32       writeAlign(uint32 Bit);
 
   void         flushToBuffer() { xCheckAlignment(); assert(m_ByteAligned); if(m_RemainigTmpBufferBits) { xFlushEntireTmpToByteBuffer(); }; }
   void         flushToStream(std::ostream* OutStream);

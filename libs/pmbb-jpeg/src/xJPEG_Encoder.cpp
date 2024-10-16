@@ -630,14 +630,6 @@ void xAdvancedEncoder::xFwdTransformMCURow(int16* CoeffsTransV[], const uint16* 
         xFwdTransformMCU(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_Idx_H + (MCU_Row * m_NumMCUsInWidth));
     }
 }
-void xAdvancedEncoder::xFwdTransformMCUTwoRows(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row) // Just testing need to add case if height % 2 != 0
-{
-    //loop over MCUs in two rows
-    for (int32 MCU_Idx_H = 0; MCU_Idx_H < 2 * m_NumMCUsInWidth; MCU_Idx_H++)
-    {
-        xFwdTransformMCU(CoeffsTransV, CmpPtrV, CmpStrideV, MCU_Idx_H + (MCU_Row * m_NumMCUsInWidth));
-    }
-}
 void xAdvancedEncoder::xInvTransformPic(xPicYUV* Picture, const int16* CoeffsTransV[])
 {
         uint16* CmpPtrs   [] = {Picture->getAddr  (eCmp::LM), Picture->getAddr  (eCmp::CB), Picture->getAddr  (eCmp::CR), nullptr};

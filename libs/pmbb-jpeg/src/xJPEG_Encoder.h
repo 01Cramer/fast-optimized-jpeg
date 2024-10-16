@@ -106,7 +106,6 @@ protected:
   void xFwdTransformPicParallel(int16* CoeffsTransV[], const xPicYUV* Picture);
   void xFwdTransformMCU(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx);
   void xFwdTransformMCURow(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row);
-  void xFwdTransformMCUTwoRows(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row);
   void xInvTransformPic(xPicYUV* Picture, const int16* CoeffsTransV[]);
   void xInvTransformMCU(uint16* CmpPtrV[], const int32 CmpStrideV[], const int16* CoeffsTransV[], int32 MCU_Idx);
 
