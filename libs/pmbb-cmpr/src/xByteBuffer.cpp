@@ -86,6 +86,13 @@ bool xByteBuffer::transfer(xByteBuffer* Src, int32 Size)
   Src ->modifyRead(Size);
   return true;
 }
+bool xByteBuffer::transferParallel(xByteBuffer* Src, int32 Size)
+{
+    if ((this->getRemainingSize() < Size) || Src->getDataSize() < Size) { return false; }
+    std::memcpy(this->getWritePtr(), Src->getReadPtr(), Size);
+    this->modifyWritten(Size);
+    return true;
+}
 void xByteBuffer::align()
 {
   std::memmove(m_Buffer, getReadPtr(), m_DataSize);

@@ -278,7 +278,71 @@ uint64 xDistortionSSE::CalcSSD(const uint16* restrict Tst, const uint16* restric
     return SSD;
   }  
 }
+void xDistortionSSE::CalcSSDParallel(const uint16* restrict Tst, const uint16* restrict Ref, int32 TstStride, int32 RefStride, int32 Width, int32 Height, int64V4& SSDs, int32 CmpIdx)
+{
+    //up to 14 bit input
+    if (((uint32)Width & c_RemainderMask8) == 0) //Width%8==0 - fast path without tail
+    {
+        __m128i SSD_V128 = _mm_setzero_si128();
+        for (int32 y = 0; y < Height; y++)
+        {
+            for (int32 x = 0; x < Width; x += 8)
+            {
+                __m128i Tst_V128 = _mm_loadu_si128((__m128i*) & Tst[x]);
+                __m128i Ref_V128 = _mm_loadu_si128((__m128i*) & Ref[x]);
+                __m128i Diff_V128 = _mm_sub_epi16(Tst_V128, Ref_V128);
+                __m128i Pow_V128 = _mm_madd_epi16(Diff_V128, Diff_V128);
+                __m128i Pow_V128A = _mm_unpacklo_epi32(Pow_V128, _mm_setzero_si128());
+                __m128i Pow_V128B = _mm_unpackhi_epi32(Pow_V128, _mm_setzero_si128());
+                __m128i Sum_V128 = _mm_add_epi64(Pow_V128A, Pow_V128B);
+                SSD_V128 = _mm_add_epi64(SSD_V128, Sum_V128);
+            } //x
+            Tst += TstStride;
+            Ref += RefStride;
+        } //y
+        uint64 SSD = _mm_extract_epi64(SSD_V128, 0) + _mm_extract_epi64(SSD_V128, 1);
+        SSDs[CmpIdx] = SSD;
+    }
+    else //any other
+    {
+        const int32 Width8 = (int32)((uint32)Width & c_MultipleMask8);
+        const int32 Width4 = (int32)((uint32)Width & c_MultipleMask4);
+        uint64  SSD = 0;
+        __m128i SSD_V128 = _mm_setzero_si128();
 
+        for (int32 y = 0; y < Height; y++)
+        {
+            for (int32 x = 0; x < Width8; x += 8)
+            {
+                __m128i Tst_V128 = _mm_loadu_si128((__m128i*) & Tst[x]);
+                __m128i Ref_V128 = _mm_loadu_si128((__m128i*) & Ref[x]);
+                __m128i Diff_V128 = _mm_sub_epi16(Tst_V128, Ref_V128);
+                __m128i Pow_V128 = _mm_madd_epi16(Diff_V128, Diff_V128);
+                __m128i Pow_V128A = _mm_unpacklo_epi32(Pow_V128, _mm_setzero_si128());
+                __m128i Pow_V128B = _mm_unpackhi_epi32(Pow_V128, _mm_setzero_si128());
+                __m128i Sum_V128 = _mm_add_epi64(Pow_V128A, Pow_V128B);
+                SSD_V128 = _mm_add_epi64(SSD_V128, Sum_V128);
+            }
+            for (int32 x = Width8; x < Width4; x += 4)
+            {
+                __m128i Tst_V128 = _mm_loadl_epi64((__m128i*) & Tst[x]);
+                __m128i Ref_V128 = _mm_loadl_epi64((__m128i*) & Ref[x]);
+                __m128i Diff_V128 = _mm_sub_epi16(Tst_V128, Ref_V128);
+                __m128i Pow_V128 = _mm_madd_epi16(Diff_V128, Diff_V128);
+                Pow_V128 = _mm_unpacklo_epi32(Pow_V128, _mm_setzero_si128());
+                SSD_V128 = _mm_add_epi64(SSD_V128, Pow_V128);
+            }
+            for (int32 x = Width4; x < Width; x++)
+            {
+                SSD += xPow2((int32)Tst[x] - (int32)Ref[x]);
+            }
+            Tst += TstStride;
+            Ref += RefStride;
+        } //y
+        SSD += _mm_extract_epi64(SSD_V128, 0) + _mm_extract_epi64(SSD_V128, 1);
+        SSDs[CmpIdx] = SSD;
+    }
+}
 int64 xDistortionSSE::CalcWeightedSD(const uint16* restrict Tst, const uint16* restrict Ref, const uint16* restrict Mask, int32 Area)
 {
   assert(0); //TODO - NOT TESTED

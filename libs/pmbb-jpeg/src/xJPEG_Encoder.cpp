@@ -112,14 +112,19 @@ void xAdvancedEncoder::initEntropy(int32 RestartInterval)
   {
       const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
       m_ParallelEntropyEnc = new xEntropyEncoder [NumberOfSlices];
-      for(int16 i = 0; i < NumberOfSlices; i++)
+      if (m_OptimizeHuffTable == 0)
       {
-          m_ParallelEntropyEnc[i].Init(m_HT);
+          for (int16 i = 0; i < NumberOfSlices; i++)
+          {
+              m_ParallelEntropyEnc[i].Init(m_HT);
+          }
       }
 
+      m_SliceBuffer = new xByteBuffer[NumberOfSlices];
       m_TmpSliceBuffer = new xByteBuffer[NumberOfSlices];
       for (int16 i = 0; i < NumberOfSlices; i++)
       {
+          m_SliceBuffer[i].create(((m_PictureSize.getMul() * 4) + NumberOfSlices - 1) / NumberOfSlices); // ceil function for memory safety
           m_TmpSliceBuffer[i].create(((m_PictureSize.getMul() * 4) + NumberOfSlices - 1) / NumberOfSlices); // ceil function for memory safety
       }
   }
@@ -238,34 +243,34 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
 
   tTimePoint TP0 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  //xFwdTransformPicParallel(m_CmpCoeffsTransOrg, Picture);
-  xFwdTransformPic(m_CmpCoeffsTransOrg, Picture);
+  xFwdTransformPicParallel(m_CmpCoeffsTransOrg, Picture);
+  //xFwdTransformPic(m_CmpCoeffsTransOrg, Picture);
 
   tTimePoint TP1 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
-  //xFwdQuantScanPicParallel(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
-  xFwdQuantScanPic(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
+  xFwdQuantScanPicCmpParallel(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
+  //xFwdQuantScanPic(m_CmpCoeffsScan, ConstCmpCoeffsTransOrg, m_QuantMain);
 
   tTimePoint TP2 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
   if(m_UseRDOQ)
   {
     //base point
-    xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_QuantMain);
-    xInvTransformPic(&m_PicRec          , ConstCmpCoeffsTransRec);
+    xInvScanQuantPicParallel(m_CmpCoeffsTransRec, ConstCmpCoeffsScan, m_QuantMain);
+    xInvTransformPicParallel(&m_PicRec          , ConstCmpCoeffsTransRec);
     int64V4 EstNumBitsMain = xHuffEstPic (ConstCmpCoeffsScan);
-    int64V4 DistortionMain = xCalcPicSSDs(Picture, &m_PicRec);
+    int64V4 DistortionMain = xCalcPicSSDsParallel(Picture, &m_PicRec);
 
     //lower point
     int64V4 EstNumBitsAuxD = { 0,0,0,0 };
     int64V4 DistortionAuxD = { 0,0,0,0 };
     if(m_Quality > 1)
     {
-      xFwdQuantScanPic(m_CmpCoeffsScanAux , ConstCmpCoeffsTransOrg, m_QuantAuxD);
-      xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux , m_QuantAuxD);
-      xInvTransformPic(&m_PicRec          , ConstCmpCoeffsTransRec);
+      xFwdQuantScanPicCmpParallel(m_CmpCoeffsScanAux , ConstCmpCoeffsTransOrg, m_QuantAuxD);
+      xInvScanQuantPicParallel(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux , m_QuantAuxD);
+      xInvTransformPicParallel(&m_PicRec          , ConstCmpCoeffsTransRec);
       EstNumBitsAuxD = xHuffEstPic (ConstCmpCoeffsScanAux);
-      DistortionAuxD = xCalcPicSSDs(Picture, &m_PicRec);
+      DistortionAuxD = xCalcPicSSDsParallel(Picture, &m_PicRec);
     }
     
     //higher point
@@ -273,11 +278,11 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
     int64V4 DistortionAuxI = { 0,0,0,0 };
     if(m_Quality < 100)
     {
-      xFwdQuantScanPic(m_CmpCoeffsScanAux, ConstCmpCoeffsTransOrg, m_QuantAuxI);
-      xInvScanQuantPic(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux, m_QuantAuxI);
-      xInvTransformPic(&m_PicRec, ConstCmpCoeffsTransRec);
+      xFwdQuantScanPicCmpParallel(m_CmpCoeffsScanAux, ConstCmpCoeffsTransOrg, m_QuantAuxI);
+      xInvScanQuantPicParallel(m_CmpCoeffsTransRec, ConstCmpCoeffsScanAux, m_QuantAuxI);
+      xInvTransformPicParallel(&m_PicRec, ConstCmpCoeffsTransRec);
       EstNumBitsAuxI = xHuffEstPic(ConstCmpCoeffsScanAux);
-      DistortionAuxI = xCalcPicSSDs(Picture, &m_PicRec);
+      DistortionAuxI = xCalcPicSSDsParallel(Picture, &m_PicRec);
     }
 
     //local lambda
@@ -530,7 +535,7 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
     xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt2 : ConstCmpCoeffsScan); //For Modified Double RDOQ
   }
   else {
-    xHuffEncPic(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
+    xHuffEncPicParallel(Buffer, m_UseRDOQ ? ConstCmpCoeffsScanOpt : ConstCmpCoeffsScan);
   }
 
   tTimePoint TP5 = m_GatherTimeStats ? tClock::now() : tTimePoint();
@@ -553,7 +558,19 @@ int64V4 xAdvancedEncoder::xCalcPicSSDs(const xPicYUV* Tst, const xPicYUV* Ref)
   }
   return SSDs;
 }
-
+int64V4 xAdvancedEncoder::xCalcPicSSDsParallel(const xPicYUV* Tst, const xPicYUV* Ref)
+{
+    int64V4 SSDs = xMakeVec4<int64>(0);
+    for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
+    {
+        eCmp c = (eCmp)CmpIdx;
+        m_ThreadPool->addWaitingTask([this, Tst, Ref, c, SSDs, CmpIdx](int32 /*ThreadIdx*/) {
+            xDistortion::CalcSSDParallel(Tst->getAddr(c), Ref->getAddr(c), Tst->getStride(c), Ref->getStride(c), Tst->getWidth(c), Tst->getHeight(c), SSDs, CmpIdx);
+            });
+    }
+    m_ThreadPool->waitUntilTasksFinished(m_NumOfComponents);
+    return SSDs;
+}
 void xAdvancedEncoder::xFwdTransformPic(int16* CoeffsTransV[], const xPicYUV* Picture)
 {
   const uint16* CmpPtrV   [] = {Picture->getAddr  (eCmp::LM), Picture->getAddr  (eCmp::CB), Picture->getAddr  (eCmp::CR), nullptr};
@@ -685,7 +702,28 @@ void xAdvancedEncoder::xInvTransformMCU(uint16* CmpPtrV[], const int32 CmpStride
     }
   }
 }
+void xAdvancedEncoder::xInvTransformPicParallel(xPicYUV* Picture, const int16* CoeffsTransV[])
+{
+    uint16* CmpPtrs[] = { Picture->getAddr(eCmp::LM), Picture->getAddr(eCmp::CB), Picture->getAddr(eCmp::CR), nullptr };
+    const int32   CmpStrides[] = { Picture->getStride(eCmp::LM), Picture->getStride(eCmp::CB), Picture->getStride(eCmp::CR),       0 };
 
+    //loop over MCU Rows
+    for (int32 MCU_Idx = 0; MCU_Idx < m_NumMCUsInHeight; MCU_Idx++)
+    {
+        m_ThreadPool->addWaitingTask([this, &CmpPtrs, CmpStrides, CoeffsTransV, MCU_Idx](int32 /*ThreadIdx*/) {
+            xInvTransformMCURow(CmpPtrs, CmpStrides, CoeffsTransV, MCU_Idx);
+            });
+    }
+    m_ThreadPool->waitUntilTasksFinished(m_NumMCUsInHeight);
+}
+void xAdvancedEncoder::xInvTransformMCURow(uint16* CmpPtrV[], const int32 CmpStrideV[], const int16* CoeffsTransV[], int32 MCU_Row)
+{
+    //loop over MCUs in single row
+    for (int32 MCU_Idx_H = 0; MCU_Idx_H < m_NumMCUsInWidth; MCU_Idx_H++)
+    {
+        xInvTransformMCU(CmpPtrV,  CmpStrideV, CoeffsTransV, MCU_Idx_H + (MCU_Row * m_NumMCUsInWidth));
+    }
+}
 void xAdvancedEncoder::xFwdQuantScanPic(int16* CoeffsScanV[], const int16* CoeffsTransV[], const xQuantizerSet& Quant)
 {
   for(int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
@@ -705,14 +743,6 @@ void xAdvancedEncoder::xFwdQuantScanCmp(int16* CoeffsScan, const int16* CoeffsTr
     xScan::Scan(CoeffsScan + BlockOffset, CoeffsQuant);
   }
 }
-void xAdvancedEncoder::xFwdQuantScanPicParallel(int16* CoeffsScanV[], const int16* CoeffsTransV[], const xQuantizerSet& Quant) // if xFwdQuantScanCmp in lambda than safe else -> need to add assertions on 4:2:0 4:4:4 etc
-{
-    for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
-    {
-        int32 QuantTabIdx = m_SOF0.getQuantTableId(eCmp(CmpIdx));
-        xFwdQuantScanCmpParallel(CoeffsScanV[CmpIdx], CoeffsTransV[CmpIdx], m_NumBlocks[CmpIdx], Quant.getQuantizer(QuantTabIdx), CmpIdx, m_NumMCUsInHeight, m_NumMCUsInWidth, m_ThreadPool);
-    }
-}
 void xAdvancedEncoder::xFwdQuantScanPicCmpParallel(int16* CoeffsScanV[], const int16* CoeffsTransV[], const xQuantizerSet& Quant) // if xFwdQuantScanCmp in lambda than safe else -> need to add assertions on 4:2:0 4:4:4 etc
 {
     for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
@@ -720,18 +750,19 @@ void xAdvancedEncoder::xFwdQuantScanPicCmpParallel(int16* CoeffsScanV[], const i
         int32 QuantTabIdx = m_SOF0.getQuantTableId(eCmp(CmpIdx));
         m_ThreadPool->addWaitingTask([this, CoeffsScanV, CoeffsTransV, QuantTabIdx, CmpIdx, &Quant](int32 /*Thread*/)
             {
-                xFwdQuantScanCmpParallel(CoeffsScanV[CmpIdx], CoeffsTransV[CmpIdx], m_NumBlocks[CmpIdx], Quant.getQuantizer(QuantTabIdx), CmpIdx,  m_NumMCUsInHeight, m_NumMCUsInWidth, m_ThreadPool);
+                xFwdQuantScanCmp(CoeffsScanV[CmpIdx], CoeffsTransV[CmpIdx], m_NumBlocks[CmpIdx], Quant.getQuantizer(QuantTabIdx));
             });
     }
     m_ThreadPool->waitUntilTasksFinished(m_NumOfComponents);
 }
+/*
 void xAdvancedEncoder::xFwdQuantScanCmpParallel(int16* CoeffsScan, const int16* CoeffsTrans, int32 NumBlocks, const xQuantizer& Quant, int32 CmpIdx, int32 m_NumMCUsInHeight, int32 m_NumMCUsInWidth, xThreadPool *m_ThreadPool)
 {
     if (CmpIdx == 0)
     {
         for (int32 RowIdx = 0; RowIdx < m_NumMCUsInHeight; RowIdx++)
         {
-            m_ThreadPool->addWaitingTask([CoeffsScan, CoeffsTrans, &Quant, CmpIdx, RowIdx, m_NumMCUsInWidth](int32 /*ThreadIdx*/)
+            m_ThreadPool->addWaitingTask([CoeffsScan, CoeffsTrans, &Quant, CmpIdx, RowIdx, m_NumMCUsInWidth](int32 /)
             {
                 xFwdQuantScanCmpBlockRow(CoeffsScan, CoeffsTrans, Quant, CmpIdx, RowIdx, m_NumMCUsInWidth);
             });
@@ -742,7 +773,7 @@ void xAdvancedEncoder::xFwdQuantScanCmpParallel(int16* CoeffsScan, const int16* 
     {
         for (int32 RowIdx = 0; RowIdx < m_NumMCUsInHeight; RowIdx++)
         {
-            m_ThreadPool->addWaitingTask([CoeffsScan, CoeffsTrans, &Quant, CmpIdx, RowIdx, m_NumMCUsInWidth](int32 /*ThreadIdx*/)
+            m_ThreadPool->addWaitingTask([CoeffsScan, CoeffsTrans, &Quant, CmpIdx, RowIdx, m_NumMCUsInWidth](int32 /)
                 {
                     xFwdQuantScanCmpBlockRow(CoeffsScan, CoeffsTrans, Quant, CmpIdx, RowIdx, m_NumMCUsInWidth);
                 });
@@ -750,6 +781,8 @@ void xAdvancedEncoder::xFwdQuantScanCmpParallel(int16* CoeffsScan, const int16* 
         m_ThreadPool->waitUntilTasksFinished(m_NumMCUsInHeight);
     }
 }
+*/
+/*
 void xAdvancedEncoder::xFwdQuantScanCmpBlockRow(int16* CoeffsScan, const int16* CoeffsTrans, const xQuantizer& Quant, int32 CmpIdx, int32 RowIdx, int32 m_NumMCUsInWidth)
 {
     int16 CoeffsQuant[c_BA];
@@ -773,6 +806,7 @@ void xAdvancedEncoder::xFwdQuantScanCmpBlockRow(int16* CoeffsScan, const int16* 
         }
     }
 }
+*/
 void xAdvancedEncoder::xInvScanQuantPic(int16* CoeffsTransV[], const int16* CoeffsScanV[], const xQuantizerSet& Quant)
 {
   for(int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
@@ -792,7 +826,17 @@ void xAdvancedEncoder::xInvScanQuantCmp(int16* CoeffsTrans, const int16* CoeffsS
     Quant.InvScale(CoeffsTrans + BlockOffset, CoeffsQuant);
   }
 }
-
+void xAdvancedEncoder::xInvScanQuantPicParallel(int16* CoeffsTransV[], const int16* CoeffsScanV[], const xQuantizerSet& Quant)
+{
+    for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
+    {
+        int32 QuantTabIdx = m_SOF0.getQuantTableId(eCmp(CmpIdx));
+        m_ThreadPool->addWaitingTask([this, CoeffsTransV, CoeffsScanV, &Quant, CmpIdx, QuantTabIdx](int32 /*Thread Idx*/){
+            xInvScanQuantCmp(CoeffsTransV[CmpIdx], CoeffsScanV[CmpIdx], m_NumBlocks[CmpIdx], Quant.getQuantizer(QuantTabIdx));
+        });
+    }
+    m_ThreadPool->waitUntilTasksFinished(m_NumOfComponents);
+}
 int64V4 xAdvancedEncoder::xHuffEstPic(const int16* CoeffsScanV[])
 {
   int64V4 EstNumBits = xMakeVec4<int64>(0);
@@ -1074,8 +1118,8 @@ void xAdvancedEncoder::xHuffEncPicParallel(xByteBuffer* OutputBuffer, const int1
         m_ThreadPool->waitUntilTasksFinished(NumberOfSlices);
         for (int16 i = 0; i < NumberOfSlices; i++) // copy tmpbuffer to output buffer
         {
-            //copy to output and add stuffing
-            xJFIF::AddStuffing(OutputBuffer, &m_TmpSliceBuffer[i]);
+            //copy to output
+            OutputBuffer->transferParallel(&m_SliceBuffer[i]);
             if (i != NumberOfSlices - 1) { xJFIF::WriteRST(OutputBuffer, (uint8)((uint32)i & (uint32)0x07)); }
         }
     }
@@ -1085,6 +1129,7 @@ void xAdvancedEncoder::xHuffEncSlcParallel(int32 SliceIdx, const int16* CoeffsSc
     tTimePoint TP0 = m_GatherTimeStats ? tClock::now() : tTimePoint();
 
     m_TmpSliceBuffer[SliceIdx].reset();
+    m_SliceBuffer[SliceIdx].reset();
     m_ParallelEntropyEnc[SliceIdx].StartSlice(&m_TmpSliceBuffer[SliceIdx]);
 
     //loop over MCUs
@@ -1096,6 +1141,8 @@ void xAdvancedEncoder::xHuffEncSlcParallel(int32 SliceIdx, const int16* CoeffsSc
     m_ParallelEntropyEnc[SliceIdx].FinishSlice();
 
     tTimePoint TP1 = m_GatherTimeStats ? tClock::now() : tTimePoint();
+
+    xJFIF::AddStuffing(&m_SliceBuffer[SliceIdx], &m_TmpSliceBuffer[SliceIdx]);
 
     if (m_GatherTimeStats)
     {

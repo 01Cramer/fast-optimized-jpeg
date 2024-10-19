@@ -41,12 +41,13 @@ protected:
   bool m_OptimizeHuffTable = false;
 
   //Tools
-  xQuantizerSet     m_QuantMain;
-  xQuantizerSet     m_QuantAuxD;
-  xQuantizerSet     m_QuantAuxI;
-  xEntropyEncoder   m_EntropyEnc;
-  xEntropyEncoder*  m_ParallelEntropyEnc = nullptr;
-  xEntropyEstimator m_EntropyEst;
+  xQuantizerSet       m_QuantMain;
+  xQuantizerSet       m_QuantAuxD;
+  xQuantizerSet       m_QuantAuxI;
+  xEntropyEncoder     m_EntropyEnc;
+  xEntropyEncoder*    m_ParallelEntropyEnc = nullptr;
+  xEntropyEstimator   m_EntropyEst;
+  xEntropyEstimator*  m_ParallelEntropyEst = nullptr;
   xHuffConvertedTable m_HuffConvTable[xJPEG_Constants::c_MaxHuffTabs];
   xHuffGeneratedTable m_HuffGenTable;
   
@@ -65,6 +66,7 @@ protected:
   xPicYUV m_PicRec;
 
   xByteBuffer  m_EntropyBuffer;
+  xByteBuffer* m_SliceBuffer    = nullptr;
   xByteBuffer* m_TmpSliceBuffer = nullptr;
 
   //Profiling
@@ -92,6 +94,7 @@ public:
   
   xThreadPool*     getThreadPool        () { return m_ThreadPool; }
   xByteBuffer*     getTmpSliceBuffer    () { return m_TmpSliceBuffer; }
+  xByteBuffer*     getSliceBuffer       () { return m_SliceBuffer; }
   xEntropyEncoder* getParallelEntropyEnc() { return m_ParallelEntropyEnc; }
 
   tDistBits calcDistBits(const xPicYUV* Picture);
@@ -99,24 +102,26 @@ public:
   std::string formatAndResetStats(const std::string Prefix);
 
 protected:
-  void    xEncodePicture  (xByteBuffer* Buffer, const xPicYUV* Picture);
-  int64V4 xCalcPicSSDs    (const xPicYUV* Tst, const xPicYUV* Ref);
+  void    xEncodePicture      (xByteBuffer* Buffer, const xPicYUV* Picture);
+  
+  int64V4 xCalcPicSSDs        (const xPicYUV* Tst, const xPicYUV* Ref);
+  int64V4 xCalcPicSSDsParallel(const xPicYUV* Tst, const xPicYUV* Ref);
 
-  void xFwdTransformPic(int16* CoeffsTransV[], const xPicYUV* Picture);
+  void xFwdTransformPic        (int16* CoeffsTransV[], const xPicYUV* Picture);
   void xFwdTransformPicParallel(int16* CoeffsTransV[], const xPicYUV* Picture);
-  void xFwdTransformMCU(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx);
-  void xFwdTransformMCURow(int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row);
-  void xInvTransformPic(xPicYUV* Picture, const int16* CoeffsTransV[]);
-  void xInvTransformMCU(uint16* CmpPtrV[], const int32 CmpStrideV[], const int16* CoeffsTransV[], int32 MCU_Idx);
+  void xFwdTransformMCU        (int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx);
+  void xFwdTransformMCURow     (int16* CoeffsTransV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Row);
+  void xInvTransformPic        (xPicYUV* Picture, const int16* CoeffsTransV[]);
+  void xInvTransformPicParallel(xPicYUV* Picture, const int16* CoeffsTransV[]);
+  void xInvTransformMCU        (uint16* CmpPtrV[], const int32 CmpStrideV[], const int16* CoeffsTransV[], int32 MCU_Idx);
+  void xInvTransformMCURow     (uint16* CmpPtrV[], const int32 CmpStrideV[], const int16* CoeffsTransV[], int32 MCU_Row);
 
-  void        xFwdQuantScanPic        (int16* CoeffScanV [], const int16* CoeffTransV[], const xQuantizerSet& Quant);
-  void        xFwdQuantScanPicParallel(int16* CoeffsScanV[], const int16* CoeffsTransV[], const xQuantizerSet& Quant);
-  void        xFwdQuantScanPicCmpParallel(int16* CoeffScanV[], const int16* CoeffTransV[], const xQuantizerSet& Quant);
-  static void xFwdQuantScanCmp        (int16* CoeffScan    , const int16* CoeffTrans   , int32 NumBlocks, const xQuantizer& Quant);
-  static void xFwdQuantScanCmpParallel(int16* CoeffsScan, const int16* CoeffsTrans, int32 NumBlocks, const xQuantizer& Quant, int32 CmpIdx, int32 m_NumMCUsInHeight, int32 m_NumMCUsInWidth, xThreadPool *m_ThreadPool);
-  static void xFwdQuantScanCmpBlockRow(int16* CoeffsScan, const int16* CoeffsTrans, const xQuantizer& Quant, int32 CmpIdx, int32 RowIdx, int32 m_NumMCUsInWidth);
-  void        xInvScanQuantPic        (int16* CoeffTransV[], const int16* CoeffScanV[] , const xQuantizerSet& Quant);
-  static void xInvScanQuantCmp        (int16* CoeffTrans   , const int16* CoeffScan    , int32 NumBlocks, const xQuantizer& Quant);
+  void        xFwdQuantScanPic           (int16* CoeffScanV [], const int16* CoeffTransV[], const xQuantizerSet& Quant);
+  void        xFwdQuantScanPicCmpParallel(int16* CoeffScanV[],  const int16* CoeffTransV[], const xQuantizerSet& Quant);
+  static void xFwdQuantScanCmp           (int16* CoeffScan    , const int16* CoeffTrans   , int32 NumBlocks, const xQuantizer& Quant);
+  void        xInvScanQuantPic           (int16* CoeffTransV[], const int16* CoeffScanV[] , const xQuantizerSet& Quant);
+  void        xInvScanQuantPicParallel   (int16* CoeffTransV[], const int16* CoeffScanV[],  const xQuantizerSet& Quant);
+  static void xInvScanQuantCmp           (int16* CoeffTrans   , const int16* CoeffScan    , int32 NumBlocks, const xQuantizer& Quant);
 
   int64V4 xHuffEstPic(const int16* CoeffsScanV[]);
   int64V4 xHuffEstSlc(const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast);
@@ -128,14 +133,14 @@ protected:
   void   xOptimizeBLK(int16* OptCoeffScan, const int16* CoeffsScan, const uint16* SamplesOrg, eCmp CmpId);
   uint64 xCalcDistBLK(const int16* ScanCoeffs, const uint16* SamplesOrg, int32 QuantTabId);
 
-  void xHuffEncPic(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[]);
+  void xHuffEncPic        (xByteBuffer* OutputBuffer, const int16* CoeffsScanV[]);
   void xHuffEncPicParallel(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[]);
-  void xHuffEncSlc(xByteBuffer* OutputBuffer, const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast);
+  void xHuffEncSlc        (xByteBuffer* OutputBuffer, const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast);
   void xHuffEncSlcParallel(int32 SliceIdx, const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast);
-  void xHuffEncMCU(const int16* CoeffsScanV[], int32 MCU_Idx);
+  void xHuffEncMCU        (const int16* CoeffsScanV[], int32 MCU_Idx);
   void xHuffEncMCUParallel(int32 SliceIdx, const int16* CoeffsScanV[], int32 MCU_Idx);
 
-  void xCountSymbolOccurrences(const int16* CoeffsScanV[]);
+  void xCountSymbolOccurrences   (const int16* CoeffsScanV[]);
   void xCountSymbolOccurrencesMCU(const int16* CoeffsScanV[], int32 MCU_Idx);
 };
 

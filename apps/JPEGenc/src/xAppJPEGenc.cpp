@@ -458,6 +458,7 @@ xAppJPEG::eRes xAppJPEG::processAllFrames()
       {
           delete[] m_EncoderRDOQ.getParallelEntropyEnc();
           delete[] m_EncoderRDOQ.getTmpSliceBuffer();
+          delete[] m_EncoderRDOQ.getSliceBuffer();
       }
   }
   return eRes::Good;
