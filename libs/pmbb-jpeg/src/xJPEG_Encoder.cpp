@@ -755,58 +755,6 @@ void xAdvancedEncoder::xFwdQuantScanPicCmpParallel(int16* CoeffsScanV[], const i
     }
     m_ThreadPool->waitUntilTasksFinished(m_NumOfComponents);
 }
-/*
-void xAdvancedEncoder::xFwdQuantScanCmpParallel(int16* CoeffsScan, const int16* CoeffsTrans, int32 NumBlocks, const xQuantizer& Quant, int32 CmpIdx, int32 m_NumMCUsInHeight, int32 m_NumMCUsInWidth, xThreadPool *m_ThreadPool)
-{
-    if (CmpIdx == 0)
-    {
-        for (int32 RowIdx = 0; RowIdx < m_NumMCUsInHeight; RowIdx++)
-        {
-            m_ThreadPool->addWaitingTask([CoeffsScan, CoeffsTrans, &Quant, CmpIdx, RowIdx, m_NumMCUsInWidth](int32 /)
-            {
-                xFwdQuantScanCmpBlockRow(CoeffsScan, CoeffsTrans, Quant, CmpIdx, RowIdx, m_NumMCUsInWidth);
-            });
-        }
-        m_ThreadPool->waitUntilTasksFinished(m_NumMCUsInHeight);
-    }
-    else
-    {
-        for (int32 RowIdx = 0; RowIdx < m_NumMCUsInHeight; RowIdx++)
-        {
-            m_ThreadPool->addWaitingTask([CoeffsScan, CoeffsTrans, &Quant, CmpIdx, RowIdx, m_NumMCUsInWidth](int32 /)
-                {
-                    xFwdQuantScanCmpBlockRow(CoeffsScan, CoeffsTrans, Quant, CmpIdx, RowIdx, m_NumMCUsInWidth);
-                });
-        }
-        m_ThreadPool->waitUntilTasksFinished(m_NumMCUsInHeight);
-    }
-}
-*/
-/*
-void xAdvancedEncoder::xFwdQuantScanCmpBlockRow(int16* CoeffsScan, const int16* CoeffsTrans, const xQuantizer& Quant, int32 CmpIdx, int32 RowIdx, int32 m_NumMCUsInWidth)
-{
-    int16 CoeffsQuant[c_BA];
-
-    if (CmpIdx == 0)
-    {
-        for (int32 BlockIdx = 0; BlockIdx < m_NumMCUsInWidth*4; BlockIdx++)
-        {
-            const int32 BlockOffset = BlockIdx + (RowIdx * (m_NumMCUsInWidth * 4)) << xJPEG_Constants::c_Log2BlockArea;
-            Quant.QuantScale(CoeffsQuant, CoeffsTrans + BlockOffset);
-            xScan::Scan(CoeffsScan + BlockOffset, CoeffsQuant);
-        }
-    }
-    else
-    {
-        for (int32 BlockIdx = 0; BlockIdx < m_NumMCUsInWidth; BlockIdx++)
-        {
-            const int32 BlockOffset = BlockIdx + (RowIdx * m_NumMCUsInWidth) << xJPEG_Constants::c_Log2BlockArea;
-            Quant.QuantScale(CoeffsQuant, CoeffsTrans + BlockOffset);
-            xScan::Scan(CoeffsScan + BlockOffset, CoeffsQuant);
-        }
-    }
-}
-*/
 void xAdvancedEncoder::xInvScanQuantPic(int16* CoeffsTransV[], const int16* CoeffsScanV[], const xQuantizerSet& Quant)
 {
   for(int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
