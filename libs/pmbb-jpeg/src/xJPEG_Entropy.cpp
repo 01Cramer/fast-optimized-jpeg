@@ -140,7 +140,7 @@ void xEntropyEncoder::StartSlice(xByteBuffer* ByteBuffer)
   m_Bitstream.bindByteBuffer(ByteBuffer);
   m_Bitstream.init();
 }
-void xEntropyEncoder::CountSymbolStartSlice()
+void xEntropyEncoder::CountSymbolStart()
 {
   xResetLastDC();
   std::memset(m_SymbolCountDC, 0, sizeof(m_SymbolCountDC));
@@ -432,6 +432,12 @@ bool xEntropyEstimator::Init(std::vector<xJFIF::xHuffTable>& HuffTables)
   }
   return Result;
 }
+void xEntropyEstimator::InitParallelDC(int16 NumberOfSlices)
+{
+    m_LastDCParallel[0] = new int16[NumberOfSlices];
+    m_LastDCParallel[1] = new int16[NumberOfSlices];
+    m_LastDCParallel[2] = new int16[NumberOfSlices];
+}
 void xEntropyEstimator::UnInit()
 {
   for(int32 HuffTableId=0; HuffTableId < xJPEG_Constants::c_MaxHuffTabs; HuffTableId++)
@@ -448,6 +454,15 @@ int32 xEntropyEstimator::EstimateBlock(const int16* ScanCoeff, eCmp Cmp, int32 H
   m_LastDC[(int32)Cmp] = (int16)DC;
 
   return xEstimateBlockCommon(ScanCoeff, DeltaDC, HuffTableIdDC, HuffTableIdAC);
+}
+int32 xEntropyEstimator::EstimateBlockParallel(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC, int32 SliceIdx)
+{
+    //DC coefficient
+    int32 DC = ScanCoeff[0];
+    int32 DeltaDC = DC - (int32)m_LastDCParallel[(int32)Cmp][SliceIdx];
+    m_LastDCParallel[(int32)Cmp][SliceIdx] = (int16)DC;
+
+    return xEstimateBlockCommon(ScanCoeff, DeltaDC, HuffTableIdDC, HuffTableIdAC);
 }
 int32 xEntropyEstimator::EstimateBlockStateless(const int16* ScanCoeff, int32 LastDC, int32 HuffTableIdDC, int32 HuffTableIdAC) const
 {

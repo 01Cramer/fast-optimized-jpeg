@@ -47,7 +47,6 @@ protected:
   xEntropyEncoder     m_EntropyEnc;
   xEntropyEncoder*    m_ParallelEntropyEnc = nullptr;
   xEntropyEstimator   m_EntropyEst;
-  xEntropyEstimator*  m_ParallelEntropyEst = nullptr;
   xHuffConvertedTable m_HuffConvTable[xJPEG_Constants::c_MaxHuffTabs];
   xHuffGeneratedTable m_HuffGenTable;
   
@@ -96,6 +95,8 @@ public:
   xByteBuffer*     getTmpSliceBuffer    () { return m_TmpSliceBuffer; }
   xByteBuffer*     getSliceBuffer       () { return m_SliceBuffer; }
   xEntropyEncoder* getParallelEntropyEnc() { return m_ParallelEntropyEnc; }
+  bool getUseRDOQ() { return m_UseRDOQ; }
+  xEntropyEstimator* getEntropyEstimator() { return &m_EntropyEst; }
 
   tDistBits calcDistBits(const xPicYUV* Picture);
 
@@ -124,13 +125,20 @@ protected:
   static void xInvScanQuantCmp           (int16* CoeffTrans   , const int16* CoeffScan    , int32 NumBlocks, const xQuantizer& Quant);
 
   int64V4 xHuffEstPic(const int16* CoeffsScanV[]);
+  int64V4 xHuffEstPicParallel(const int16* CoeffsScanV[]);
   int64V4 xHuffEstSlc(const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast);
+  void xHuffEstSlcParallel(const int16* CoeffsScanV[], int32 MCU_IdxFirst, int32 MCU_IdxLast, int64V4* EstNumBitsSlice, int32 SliceIdx);
   int64V4 xHuffEstMCU(const int16* CoeffsScanV[], int32 MCU_Idx);
+  int64V4 xHuffEstMCUParallel(const int16* CoeffsScanV[], int32 MCU_Idx, int32 SliceIdx);
 
   void   xOptimizePic(int16* OptCoeffsScanV[], const int16* CoeffsScanV[], const xPicYUV* Picture);
+  void   xOptimizePicParallel(int16* OptCoeffsScanV[], const int16* CoeffsScanV[], const xPicYUV* Picture);
   void   xOptimizeSlc(int16* OptCoeffsScanV[], const int16* CoeffsScanV[], const xPicYUV* Picture, int32 MCU_IdxFirst, int32 MCU_IdxLast);
+  void   xOptimizeSlcParallel(int16* OptCoeffsScanV[], const int16* CoeffsScanV[], const xPicYUV* Picture, int32 MCU_IdxFirst, int32 MCU_IdxLast, int32 SliceIdx);
   void   xOptimizeMCU(int16* OptCoeffsScanV[], const int16* CoeffsScanV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx);
+  void   xOptimizeMCUParallel(int16* OptCoeffsScanV[], const int16* CoeffsScanV[], const uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx, int32 SliceIdx);
   void   xOptimizeBLK(int16* OptCoeffScan, const int16* CoeffsScan, const uint16* SamplesOrg, eCmp CmpId);
+  void   xOptimizeBLKParallel(int16* OptCoeffScan, const int16* CoeffsScan, const uint16* SamplesOrg, eCmp CmpId, int32 SliceIdx);
   uint64 xCalcDistBLK(const int16* ScanCoeffs, const uint16* SamplesOrg, int32 QuantTabId);
 
   void xHuffEncPic        (xByteBuffer* OutputBuffer, const int16* CoeffsScanV[]);
