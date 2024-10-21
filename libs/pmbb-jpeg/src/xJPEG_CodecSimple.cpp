@@ -264,6 +264,17 @@ void xDecoderSimple::init(int32V2 PictureSize, eCrF ChromaFormat, int32 Quality,
   int32 NumBlocksInMCU      = m_SampFactorHor[0] * m_SampFactorVer[0] + m_SampFactorHor[1] * m_SampFactorVer[1] * 2;
   int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * 256;
   m_EntropyBuffer.resize(MaxEncodedSliceSize);
+  if (m_RestartInterval != 0)
+  {
+      const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
+      m_ParallelEntropyBuffer = new xByteBuffer[NumberOfSlices];
+      m_ParallelEntropyDecoder = new xEntropyDecoder[NumberOfSlices];
+      for (int i = 0; i < NumberOfSlices; i++)
+      {
+          m_ParallelEntropyBuffer[i].create(MaxEncodedSliceSize);
+          m_ParallelEntropyDecoder[i].Init(m_HT);
+      }
+  }
 }
 bool xDecoderSimple::init(xByteBuffer* InputBuffer)
 {
@@ -372,6 +383,17 @@ bool xDecoderSimple::init(xByteBuffer* InputBuffer)
   int32 NumBlocksInMCU      = m_SampFactorHor[0] * m_SampFactorVer[0] + m_SampFactorHor[1] * m_SampFactorVer[1] * 2;
   int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * 256;
   m_EntropyBuffer.resize(MaxEncodedSliceSize);
+  if (m_RestartInterval != 0)
+  {
+      const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
+      m_ParallelEntropyBuffer = new xByteBuffer[NumberOfSlices];
+      m_ParallelEntropyDecoder = new xEntropyDecoder[NumberOfSlices];
+      for (int i = 0; i < NumberOfSlices; i++)
+      {
+          m_ParallelEntropyBuffer[i].create(MaxEncodedSliceSize);
+          m_ParallelEntropyDecoder[i].Init(m_HT);
+      }
+  }
   return true;
 }
 void xDecoderSimple::decode(xByteBuffer* InputBuffer, xPicYUV* OutputPicture)
@@ -379,7 +401,7 @@ void xDecoderSimple::decode(xByteBuffer* InputBuffer, xPicYUV* OutputPicture)
   int32 StartOfScanOffset = xJFIF::FindSegment(InputBuffer, xJFIF::eMarker::SOS);
   InputBuffer->modifyRead(StartOfScanOffset);
   xJFIF::SkipSOS(InputBuffer);
-  xDecodePicture(InputBuffer, OutputPicture);
+  xDecodePictureParallel(InputBuffer, OutputPicture);
   xJFIF::ReadEOI(InputBuffer);
 }
 void xDecoderSimple::xDecodePicture(xByteBuffer* InputBuffer, xPicYUV* OutputPicture)
@@ -512,7 +534,144 @@ void xDecoderSimple::xDecodeBlock(uint16* SamplesDec, eCmp CmpId)
     m_TotalTransformTicks += TP4 - TP3;
   }
 }
+void xDecoderSimple::xDecodePictureParallel(xByteBuffer* InputBuffer, xPicYUV* OutputPicture)
+{
+    tTimePoint BegTime = tClock::now(); //for time calibration
+    uint64     BegTick = xTSC();
 
+    if (m_RestartInterval == 0) //no division - encode entire picture at once
+    {
+        xDecodeSlice(InputBuffer, OutputPicture, 0, m_NumMCUsInArea - 1);
+    }
+    else //divide picture into independent slices
+    {
+        const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
+        for (int32 SliceIdx = 0, MCU_IdxFirst = 0; SliceIdx < NumberOfSlices; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
+        {
+            int32 MCU_IdxLast = xMin(m_NumMCUsInArea, MCU_IdxFirst + m_RestartInterval) - 1;
+            
+            m_ParallelEntropyBuffer[SliceIdx].reset();
+
+            //copy from input and remove stuffing until next marker
+            xJFIF::RemoveStuffing(&m_ParallelEntropyBuffer[SliceIdx], InputBuffer);
+            if (MCU_IdxLast != m_NumMCUsInArea - 1)
+            {
+                int32 RST = xJFIF::ReadRST(InputBuffer);
+                if (RST != (SliceIdx & 0x7))
+                {
+                    //on error
+                }
+            }
+        }
+        for (int32 SliceIdx = 0, MCU_IdxFirst = 0; SliceIdx < NumberOfSlices; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
+        {
+            int32 MCU_IdxLast = xMin(m_NumMCUsInArea, MCU_IdxFirst + m_RestartInterval) - 1;
+            m_ThreadPool->addWaitingTask([this, OutputPicture, MCU_IdxFirst, MCU_IdxLast, SliceIdx](int32 /*ThreadIdx*/)
+                {
+                    xDecodeSliceParallel(OutputPicture, MCU_IdxFirst, MCU_IdxLast, SliceIdx);
+                });
+        }
+        m_ThreadPool->waitUntilTasksFinished(NumberOfSlices);
+    }
+
+    m_TotalPictureIters += 1;
+    m_TotalPictureTime += tClock::now() - BegTime; //for time calibration
+    m_TotalPictureTicks += xTSC() - BegTick;
+}
+void xDecoderSimple::xDecodeSliceParallel(xPicYUV* OutputPicture, int32 MCU_IdxFirst, int32 MCU_IdxLast, int32 SliceIdx)
+{
+    
+    uint64 TP0 = xTSC();
+    
+    m_ParallelEntropyDecoder[SliceIdx].StartSlice(&m_ParallelEntropyBuffer[SliceIdx]);
+    uint16* CmpPtrV[] = { OutputPicture->getAddr(eCmp::LM), OutputPicture->getAddr(eCmp::CB), OutputPicture->getAddr(eCmp::CR), nullptr };
+    const int32 CmpStrideV[] = { OutputPicture->getStride(eCmp::LM), OutputPicture->getStride(eCmp::CB), OutputPicture->getStride(eCmp::CR),       0 };
+
+    //loop over MCUs
+    for (int32 MCU_Idx = MCU_IdxFirst; MCU_Idx <= MCU_IdxLast; MCU_Idx++)
+    {
+        xDecodeMCUParallel(CmpPtrV, CmpStrideV, MCU_Idx, SliceIdx);
+    }
+
+    m_ParallelEntropyDecoder[SliceIdx].FinishSlice();
+
+    uint64 TP2 = xTSC();
+
+    m_TotalSliceIters += 1;
+    m_TotalSliceTicks += TP2 - TP0;
+}
+void xDecoderSimple::xDecodeMCUParallel(uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx, int32 SliceIdx)
+{
+    uint64 TP = m_GatherTimeStats ? xTSC() : 0;
+
+    //calculate MCU position
+    int32 MCU_PosV = MCU_Idx / m_NumMCUsInWidth;
+    int32 MCU_PosH = MCU_Idx % m_NumMCUsInWidth;
+
+    //dec samples buffer
+    uint16 SamplesDec[c_BA];
+
+    //encode blocks
+    for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
+    {
+        const int32 MCU_PelPosV = MCU_PosV << (2 + m_SampFactorVer[CmpIdx]);
+        const int32 MCU_PelPosH = MCU_PosH << (2 + m_SampFactorHor[CmpIdx]);
+
+        uint16* restrict CmpPtr = CmpPtrV[CmpIdx];
+        const int32      CmpStride = CmpStrideV[CmpIdx];
+
+        for (int32 V = 0; V < m_SampFactorVer[CmpIdx]; V++)
+        {
+            const int32 BlockPosV = MCU_PelPosV + (V << c_L2BS);
+            const int32 BlockResV = m_CmpHeight[CmpIdx] - BlockPosV;
+            uint16* restrict BlockPtrV = CmpPtr + BlockPosV * CmpStride;
+
+            for (int32 H = 0; H < m_SampFactorHor[CmpIdx]; H++)
+            {
+                const int32 BlockPosH = MCU_PelPosH + (H << c_L2BS);
+                const int32 BlockResH = m_CmpWidth[CmpIdx] - BlockPosH;
+                uint16* restrict BlockPtr = BlockPtrV + BlockPosH;
+
+                xDecodeBlockParallel(SamplesDec, (eCmp)CmpIdx, SliceIdx);
+
+                if (BlockResV >= 8 && BlockResH >= 8) { storeEntireBlock(BlockPtr, SamplesDec, CmpStride); } //C++20 TODO use [[likely]]
+                else if (BlockResV > 0 && BlockResH > 0) { storePartialBlock(BlockPtr, SamplesDec, CmpStride, xMin(BlockResH, c_BS), xMin(BlockResV, c_BS)); }
+                else { /* do nothing */ }
+            }
+        }
+    }
+
+    if (m_GatherTimeStats) { m_TotalMCUsTicks += xTSC() - TP; }
+}
+void xDecoderSimple::xDecodeBlockParallel(uint16* SamplesDec, eCmp CmpId, int32 SliceIdx)
+{
+    int32 QuantTabId = m_SOF0.getQuantTableId(CmpId);
+    int32 HuffTabIdDC = m_SOS.getHuffTableIdDC(CmpId);
+    int32 HuffTabIdAC = m_SOS.getHuffTableIdAC(CmpId);
+
+    int16 CoeffsScan[c_BA];
+    int16 CoeffsQuant[c_BA];
+    int16 CoeffsTrans[c_BA];
+
+    uint64 TP0 = m_GatherTimeStats ? xTSC() : 0;
+    m_ParallelEntropyDecoder[SliceIdx].DecodeBlock(CoeffsScan, CmpId, HuffTabIdDC, HuffTabIdAC);
+    uint64 TP1 = m_GatherTimeStats ? xTSC() : 0;
+    xScan::InvScan(CoeffsQuant, CoeffsScan);
+    uint64 TP2 = m_GatherTimeStats ? xTSC() : 0;
+    m_Quant.InvScale(CoeffsTrans, CoeffsQuant, QuantTabId);
+    uint64 TP3 = m_GatherTimeStats ? xTSC() : 0;
+    CoeffsTrans[0] += xTransformConstants::c_InvDcCorr; //DC correction - JPEG requires 128 to be subtracted from every input sample - could be done be DC -= 
+    xTransform::InvTransformDCT_8x8(SamplesDec, CoeffsTrans);
+    uint64 TP4 = m_GatherTimeStats ? xTSC() : 0;
+
+    if (m_GatherTimeStats)
+    {
+        m_TotalEntropyTicks += TP1 - TP0;
+        m_TotalScanTicks += TP2 - TP1;
+        m_TotalQuantTicks += TP3 - TP2;
+        m_TotalTransformTicks += TP4 - TP3;
+    }
+}
 //=====================================================================================================================================================================================
 
 } //end of namespace PMBB::JPEG

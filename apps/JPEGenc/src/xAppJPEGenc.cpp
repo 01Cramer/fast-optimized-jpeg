@@ -327,6 +327,7 @@ void xAppJPEG::createProcessors()
       m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
       m_DecoderSimple.create();
       m_DecoderSimple.setGatherTimeStats(m_PrintDebug);
+      m_DecoderSimple.passThreadPool(m_EncoderRDOQ.getThreadPool());
     }
     break;
 #if X_PMBB_HAS_JPEG_TURBO
@@ -459,6 +460,8 @@ xAppJPEG::eRes xAppJPEG::processAllFrames()
           delete[] m_EncoderRDOQ.getParallelEntropyEnc();
           delete[] m_EncoderRDOQ.getTmpSliceBuffer();
           delete[] m_EncoderRDOQ.getSliceBuffer();
+          delete[] m_DecoderSimple.getParallelEntropyBuffer();
+          delete[] m_DecoderSimple.getParallelEntropyDecoder();
           if(m_EncoderRDOQ.getUseRDOQ())
           {
               m_EncoderRDOQ.getEntropyEstimator()->destroyParallelDC();

@@ -10,6 +10,7 @@
 #include "xPicYUV.h"
 #include "xJPEG_Quant.h"
 #include "xJPEG_Entropy.h"
+#include "xThreadPool.h"
 
 namespace PMBB_NAMESPACE::JPEG {
 
@@ -23,6 +24,7 @@ protected:
 protected:
   xQuantizerSet m_Quant;
   xByteBuffer   m_EntropyBuffer;
+  xByteBuffer*  m_ParallelEntropyBuffer;
 
 //Profiling
 protected:
@@ -41,6 +43,8 @@ protected:
 
 public:
   std::string formatAndResetStats(const std::string Prefix);
+  
+  xByteBuffer* getParallelEntropyBuffer() { return m_ParallelEntropyBuffer; }
 };
 
 //=============================================================================================================================================================================
@@ -77,6 +81,9 @@ class xDecoderSimple : public xCodecSimple
 {
 protected:
   xEntropyDecoder m_EntropyDec;
+  xEntropyDecoder* m_ParallelEntropyDecoder = nullptr;
+
+  xThreadPool*     m_ThreadPool = nullptr;
 
 public: 
   void   create () { xCreate (); }
@@ -85,12 +92,19 @@ public:
   void   init   (int32V2 PictureSize, eCrF ChromaFormat, int32 Quality, int32 RestartInterval);
   bool   init   (xByteBuffer* InputBuffer);
   void   decode (xByteBuffer* InputBuffer, xPicYUV* OutputPicture); //assumes same parameters as previous valid one - does not parse headers
+
+  xEntropyDecoder* getParallelEntropyDecoder() { return m_ParallelEntropyDecoder; }
+  void             passThreadPool(xThreadPool* ThreadPool) { m_ThreadPool = ThreadPool; }
   
 protected:
   void   xDecodePicture(xByteBuffer* InputBuffer, xPicYUV* OutputPicture);
+  void   xDecodePictureParallel(xByteBuffer* InputBuffer, xPicYUV* OutputPicture);
   void   xDecodeSlice  (xByteBuffer* InputBuffer, xPicYUV* OutputPicture, int32 MCU_IdxFirst, int32 MCU_IdxLast); //slice - a MCUs between begin, reset or end
+  void   xDecodeSliceParallel(xPicYUV* OutputPicture, int32 MCU_IdxFirst, int32 MCU_IdxLast, int32 SliceIdx);
   void   xDecodeMCU    (uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx);
+  void   xDecodeMCUParallel(uint16* CmpPtrV[], const int32 CmpStrideV[], int32 MCU_Idx, int32 SliceIdx);
   void   xDecodeBlock  (uint16* SamplesDec, eCmp CmpId);
+  void   xDecodeBlockParallel(uint16* SamplesDec, eCmp CmpId, int32 SliceIdx);
 };
 
 //=====================================================================================================================================================================================

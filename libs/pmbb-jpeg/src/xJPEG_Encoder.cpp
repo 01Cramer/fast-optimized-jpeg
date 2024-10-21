@@ -34,7 +34,7 @@ void xAdvancedEncoder::create(int32V2 PictureSize, eCrF ChromaFormat)
   m_PicRec.create(PictureSize, 8, ChromaFormat, 16);
   m_EntropyBuffer.create(256);
 }
-void xAdvancedEncoder::destroy()
+void xAdvancedEncoder::destroy() //BUG: I think there is a problem because this function is never called
 {
   for(int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
   {
@@ -108,6 +108,13 @@ void xAdvancedEncoder::initEntropy(int32 RestartInterval)
   m_EntropyEnc.Init(m_HT);
   m_EntropyEst.Init(m_HT);
 
+
+  m_NumMCUsInSlice = RestartInterval != 0 ? RestartInterval : m_NumMCUsInArea;
+  int32 NumBlocksInMCU = 0;
+  for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++) { NumBlocksInMCU += m_SampFactorHor[CmpIdx] * m_SampFactorVer[CmpIdx]; }
+  int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * c_BA * 2;
+  m_EntropyBuffer.resize(MaxEncodedSliceSize);
+
   if (m_RestartInterval != 0)
   {
       const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
@@ -124,16 +131,10 @@ void xAdvancedEncoder::initEntropy(int32 RestartInterval)
       m_TmpSliceBuffer = new xByteBuffer[NumberOfSlices];
       for (int16 i = 0; i < NumberOfSlices; i++)
       {
-          m_SliceBuffer[i].create(((m_PictureSize.getMul() * 4) + NumberOfSlices - 1) / NumberOfSlices); // ceil function for memory safety
-          m_TmpSliceBuffer[i].create(((m_PictureSize.getMul() * 4) + NumberOfSlices - 1) / NumberOfSlices); // ceil function for memory safety
+          m_SliceBuffer[i].create(MaxEncodedSliceSize);
+          m_TmpSliceBuffer[i].create(MaxEncodedSliceSize);
       }
   }
-  
-  m_NumMCUsInSlice = RestartInterval != 0 ? RestartInterval : m_NumMCUsInArea;
-  int32 NumBlocksInMCU = 0;
-  for(int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++) { NumBlocksInMCU += m_SampFactorHor[CmpIdx] * m_SampFactorVer[CmpIdx]; }
-  int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * c_BA * 2;
-  m_EntropyBuffer.resize(MaxEncodedSliceSize);
 }
 void xAdvancedEncoder::setMarkerEmit(bool EmitAPP0, bool EmitQuantTabs, bool EmitHuffmanTabs)
 {
@@ -1306,10 +1307,13 @@ void xAdvancedEncoder::xHuffEncSlcParallel(int32 SliceIdx, const int16* CoeffsSc
 
     xJFIF::AddStuffing(&m_SliceBuffer[SliceIdx], &m_TmpSliceBuffer[SliceIdx]);
 
+    tTimePoint TP2 = m_GatherTimeStats ? tClock::now() : tTimePoint();
+
     if (m_GatherTimeStats)
     {
         m_TotalSliceIters += 1;
         m_TotalEntropyTime += TP1 - TP0;
+        m_TotalStuffingTime += TP2 - TP1;
     }
 }
 void xAdvancedEncoder::xHuffEncMCU(const int16* CoeffsScanV[], int32 MCU_Idx)
