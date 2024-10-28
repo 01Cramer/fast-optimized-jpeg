@@ -11,6 +11,7 @@
 #include "xJPEG_Quant.h"
 #include "xJPEG_Entropy.h"
 #include "xThreadPool.h"
+#include <memory>
 
 namespace PMBB_NAMESPACE::JPEG {
 
@@ -83,18 +84,19 @@ protected:
   xEntropyDecoder m_EntropyDec;
   xEntropyDecoder* m_ParallelEntropyDecoder = nullptr;
 
-  xThreadPool*     m_ThreadPool = nullptr;
+  std::shared_ptr<xThreadPool> m_ThreadPool;
 
 public: 
   void   create () { xCreate (); }
   void   destroy() { xDestroy(); }   
 
   void   init   (int32V2 PictureSize, eCrF ChromaFormat, int32 Quality, int32 RestartInterval);
+  void   initParallel(int32V2 PictureSize, eCrF ChromaFormat, int32 RestartInterval);
   bool   init   (xByteBuffer* InputBuffer);
   void   decode (xByteBuffer* InputBuffer, xPicYUV* OutputPicture); //assumes same parameters as previous valid one - does not parse headers
 
   xEntropyDecoder* getParallelEntropyDecoder() { return m_ParallelEntropyDecoder; }
-  void             passThreadPool(xThreadPool* ThreadPool) { m_ThreadPool = ThreadPool; }
+  void passThreadPool(std::shared_ptr<xThreadPool> ThreadPool) { m_ThreadPool = ThreadPool; }
   
 protected:
   void   xDecodePicture(xByteBuffer* InputBuffer, xPicYUV* OutputPicture);

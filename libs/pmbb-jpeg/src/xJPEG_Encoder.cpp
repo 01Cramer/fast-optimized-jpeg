@@ -98,9 +98,8 @@ void xAdvancedEncoder::setThreadPool(int32 NumThreads, int32 QueueSize)
 {
     if      (NumThreads == -1){ NumThreads = std::thread::hardware_concurrency(); }
     else if (NumThreads == 0) { return; } // If NumThreads is 0 than Thread Pool is not created
-    xThreadPool* ThreadPool = new xThreadPool;
-    ThreadPool->create(NumThreads, QueueSize);
-    m_ThreadPool = ThreadPool;
+    m_ThreadPool = std::make_shared<xThreadPool>();
+    m_ThreadPool->create(NumThreads, QueueSize);
 }
 void xAdvancedEncoder::initEntropy(int32 RestartInterval)
 {
