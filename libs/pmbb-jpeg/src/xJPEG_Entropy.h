@@ -154,9 +154,10 @@ public:
           m_LastDCParallel[2][i] = 0;
       }
   }
-  int32 EstimateBlock         (const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC);
-  int32 EstimateBlockParallel (const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC, int32 SliceIdx);
-  int32 EstimateBlockStateless(const int16* ScanCoeff, int32 LastDC, int32 HuffTableIdDC, int32 HuffTableIdAC) const;
+  int32 EstimateBlock                 (const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC);
+  int32 EstimateBlockParallel         (const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC, int32 SliceIdx);
+  int32 EstimateBlockParallelStateless(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC, int32 BlockIdx);
+  int32 EstimateBlockStateless        (const int16* ScanCoeff, int32 LastDC, int32 HuffTableIdDC, int32 HuffTableIdAC) const;
 
 protected:
   int32 xEstimateBlockCommon(const int16* ScanCoeff, int32 DeltaDC, int32 HuffTableIdDC, int32 HuffTableIdAC) const;

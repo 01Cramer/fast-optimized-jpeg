@@ -76,6 +76,8 @@ public:
 	void   waitUntilTasksFinished(int32 NumTasksToWaitFor);
 
 	bool   isWaitingQueueEmpty() const { return m_WaitingTasks.isEmpty(); }
+
+	int32  getNumThreads() { return m_NumThreads; }
 };
 
 //===============================================================================================================================================================================================================

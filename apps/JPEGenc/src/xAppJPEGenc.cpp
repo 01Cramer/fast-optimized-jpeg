@@ -108,7 +108,7 @@ bool xAppJPEG::readConfiguration()
   //jpeg-specific
   m_Implementation    = m_CfgParser.getParam1stArg("Implementation"  , 1 );
   m_Quality           = m_CfgParser.getParam1stArg("Quality"         , 99);
-  m_RestartInterval   = m_CfgParser.getParam1stArg("RestartInterval" , 0 );
+  m_RestartInterval   = m_CfgParser.getParam1stArg("RestartInterval" , NOT_VALID);
   m_OptimizeHuffTable = m_CfgParser.getParam1stArg("OptimizeHuffTable", 1);
   m_DoubleRDOQ        = m_CfgParser.getParam1stArg("DoubleRDOQ", 0);
   //rdoq-specific
@@ -316,12 +316,12 @@ void xAppJPEG::createProcessors()
     m_EncoderRDOQ.create(m_PictureSize, m_ChromaFormat);
     m_EncoderRDOQ.initBaseMarkers();
     m_EncoderRDOQ.initQuant(m_Quality, m_QuantTabLayout);
+    m_EncoderRDOQ.setThreadPool(m_NumberOfThreads, m_PictureSize[0] * m_PictureSize[1]);
     m_EncoderRDOQ.initEntropy(m_RestartInterval);
     m_EncoderRDOQ.setMarkerEmit(true, true, true);
     m_EncoderRDOQ.setHuffmanOptimization(m_OptimizeHuffTable);
     m_EncoderRDOQ.setRDOQ(m_OptimizeLuma, m_OptimizeChroma, m_ProcessZeroCoeffs, m_NumBlockOptPasses, m_DoubleRDOQ);
     m_EncoderRDOQ.setGatherTimeStats(m_PrintDebug);
-    m_EncoderRDOQ.setThreadPool(m_NumberOfThreads, m_PictureSize[0]*m_PictureSize[1]);
     if(m_Decode)
     {
       m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
@@ -453,18 +453,21 @@ xAppJPEG::eRes xAppJPEG::processAllFrames()
   }
   if (m_Implementation == 1)
   {
-      m_EncoderRDOQ.getThreadPool()->destroy();
-      delete m_EncoderRDOQ.getThreadPool();
-      if (m_RestartInterval != 0)
-      {
-          delete[] m_EncoderRDOQ.getParallelEntropyEnc();
-          delete[] m_EncoderRDOQ.getTmpSliceBuffer();
-          delete[] m_EncoderRDOQ.getSliceBuffer();
-          delete[] m_DecoderSimple.getParallelEntropyBuffer();
-          delete[] m_DecoderSimple.getParallelEntropyDecoder();
-          if(m_EncoderRDOQ.getUseRDOQ())
+      if (m_NumberOfThreads != 0) {
+          m_EncoderRDOQ.getThreadPool()->destroy();
+          delete m_EncoderRDOQ.getThreadPool();
+          if (m_RestartInterval != 0)
           {
-              m_EncoderRDOQ.getEntropyEstimator()->destroyParallelDC();
+              delete[] m_EncoderRDOQ.getParallelEntropyEnc();
+              delete[] m_EncoderRDOQ.getTmpSliceBuffer();
+              delete[] m_EncoderRDOQ.getSliceBuffer();
+              delete[] m_EncoderRDOQ.getEstNumBitsSlice();
+              delete[] m_DecoderSimple.getParallelEntropyBuffer();
+              delete[] m_DecoderSimple.getParallelEntropyDecoder();
+              if (m_EncoderRDOQ.getUseRDOQ())
+              {
+                  m_EncoderRDOQ.getEntropyEstimator()->destroyParallelDC();
+              }
           }
       }
   }

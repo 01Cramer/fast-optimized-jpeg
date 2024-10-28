@@ -455,6 +455,15 @@ int32 xEntropyEstimator::EstimateBlock(const int16* ScanCoeff, eCmp Cmp, int32 H
 
   return xEstimateBlockCommon(ScanCoeff, DeltaDC, HuffTableIdDC, HuffTableIdAC);
 }
+int32 xEntropyEstimator::EstimateBlockParallelStateless(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC, int32 BlockIdx)
+{
+    //DC coefficient
+    int32 DC = ScanCoeff[0];
+    int32 DeltaDC = 0;
+    if(BlockIdx != 0) { DeltaDC = DC - *(ScanCoeff - 64); }
+
+    return xEstimateBlockCommon(ScanCoeff, DeltaDC, HuffTableIdDC, HuffTableIdAC);
+}
 int32 xEntropyEstimator::EstimateBlockParallel(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC, int32 SliceIdx)
 {
     //DC coefficient

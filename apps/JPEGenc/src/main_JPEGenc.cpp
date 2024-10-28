@@ -61,7 +61,7 @@ Usage:
  -nf   NumberOfFrames     Number of frames to be processed (optional, default -1=all)
  
  -q    Quality            JPEG Quality (Q)
- -ri   RestartInterval    Restart interval in number of MCUs [0=disabled] (optional, default 0) 
+ -ri   RestartInterval    Restart interval in number of MCUs [0=disabled][-1=auto calculate optimal ri] (optional, default -1) 
  -cp   CalkPSNR           Calculate PSNR for reconstructed picture (default 1) [optional]
 
  -oht  OptimizeHuffTable  Generate optimized Huffman tables (default 1) [optional]

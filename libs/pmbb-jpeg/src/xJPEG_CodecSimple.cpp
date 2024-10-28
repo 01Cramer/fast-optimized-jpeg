@@ -70,6 +70,7 @@ void xEncoderSimple::init(int32V2 PictureSize, eCrF ChromaFormat, int32 Quality,
   initCodecCommon(PictureSize, ChromaFormat);
 
   m_NumMCUsInSlice  = RestartInterval != 0 ? RestartInterval : m_NumMCUsInArea;
+  m_NumberOfSlices  = RestartInterval != 0 ? (m_NumMCUsInArea + RestartInterval - 1) / RestartInterval : 1;
 
   m_Quality             = Quality;
   m_EmitAPP0            = EmitAPP0;
@@ -240,7 +241,12 @@ void xDecoderSimple::init(int32V2 PictureSize, eCrF ChromaFormat, int32 Quality,
 {
   initCodecCommon(PictureSize, ChromaFormat);
 
-  m_NumMCUsInSlice  = RestartInterval != 0 ? RestartInterval : m_NumMCUsInArea;
+  if      (RestartInterval == NOT_VALID && m_ThreadPool != nullptr) { m_RestartInterval = m_NumMCUsInArea / m_ThreadPool->getNumThreads(); }
+  else if (RestartInterval == NOT_VALID)                            { m_RestartInterval = 0; }
+  else                                                              { m_RestartInterval = RestartInterval; }
+
+  m_NumMCUsInSlice  = m_RestartInterval != 0 ? m_RestartInterval : m_NumMCUsInArea;
+  m_NumberOfSlices  = m_RestartInterval != 0 ? (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval : 1;
 
   m_Quality         = Quality;
 
@@ -249,7 +255,6 @@ void xDecoderSimple::init(int32V2 PictureSize, eCrF ChromaFormat, int32 Quality,
   m_QT.resize(2);
   m_QT[0].Init(0, eCmp::LM, Quality);
   m_QT[1].Init(1, eCmp::CB, Quality); //any chroma so use CB
-  m_RestartInterval = RestartInterval;
   m_SOF0.Init(m_PictureHeight, m_PictureWidth, 8, ChromaFormat, 2);
   m_HT.resize(4);
   m_HT[0].InitDefault(0, xJFIF::xHuffTable::eHuffClass::DC, eCmp::LM);
@@ -264,12 +269,11 @@ void xDecoderSimple::init(int32V2 PictureSize, eCrF ChromaFormat, int32 Quality,
   int32 NumBlocksInMCU      = m_SampFactorHor[0] * m_SampFactorVer[0] + m_SampFactorHor[1] * m_SampFactorVer[1] * 2;
   int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * 256;
   m_EntropyBuffer.resize(MaxEncodedSliceSize);
-  if (m_RestartInterval != 0)
+  if (m_RestartInterval != 0 && m_ThreadPool != nullptr)
   {
-      const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
-      m_ParallelEntropyBuffer = new xByteBuffer[NumberOfSlices];
-      m_ParallelEntropyDecoder = new xEntropyDecoder[NumberOfSlices];
-      for (int i = 0; i < NumberOfSlices; i++)
+      m_ParallelEntropyBuffer  = new xByteBuffer    [m_NumberOfSlices];
+      m_ParallelEntropyDecoder = new xEntropyDecoder[m_NumberOfSlices];
+      for (int i = 0; i < m_NumberOfSlices; i++)
       {
           m_ParallelEntropyBuffer[i].create(MaxEncodedSliceSize);
           m_ParallelEntropyDecoder[i].Init(m_HT);
@@ -354,6 +358,7 @@ bool xDecoderSimple::init(xByteBuffer* InputBuffer)
   initCodecCommon({ m_SOF0.getWidth(), m_SOF0.getHeight() }, m_SOF0.DetermineChromaFormat());
 
   m_NumMCUsInSlice  = m_RestartInterval != 0 ? m_RestartInterval : m_NumMCUsInArea;
+  m_NumberOfSlices =  m_RestartInterval != 0 ? (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval : 1;
 
   m_Quality         = NOT_VALID;
   
@@ -383,12 +388,11 @@ bool xDecoderSimple::init(xByteBuffer* InputBuffer)
   int32 NumBlocksInMCU      = m_SampFactorHor[0] * m_SampFactorVer[0] + m_SampFactorHor[1] * m_SampFactorVer[1] * 2;
   int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * 256;
   m_EntropyBuffer.resize(MaxEncodedSliceSize);
-  if (m_RestartInterval != 0)
+  if (m_RestartInterval != 0 && m_ThreadPool != nullptr)
   {
-      const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
-      m_ParallelEntropyBuffer = new xByteBuffer[NumberOfSlices];
-      m_ParallelEntropyDecoder = new xEntropyDecoder[NumberOfSlices];
-      for (int i = 0; i < NumberOfSlices; i++)
+      m_ParallelEntropyBuffer  = new  xByteBuffer    [m_NumberOfSlices];
+      m_ParallelEntropyDecoder = new  xEntropyDecoder[m_NumberOfSlices];
+      for (int i = 0; i < m_NumberOfSlices; i++)
       {
           m_ParallelEntropyBuffer[i].create(MaxEncodedSliceSize);
           m_ParallelEntropyDecoder[i].Init(m_HT);
@@ -401,7 +405,8 @@ void xDecoderSimple::decode(xByteBuffer* InputBuffer, xPicYUV* OutputPicture)
   int32 StartOfScanOffset = xJFIF::FindSegment(InputBuffer, xJFIF::eMarker::SOS);
   InputBuffer->modifyRead(StartOfScanOffset);
   xJFIF::SkipSOS(InputBuffer);
-  xDecodePictureParallel(InputBuffer, OutputPicture);
+  if (m_ThreadPool != nullptr) { xDecodePictureParallel(InputBuffer, OutputPicture); }
+  else                         { xDecodePicture(InputBuffer, OutputPicture); }
   xJFIF::ReadEOI(InputBuffer);
 }
 void xDecoderSimple::xDecodePicture(xByteBuffer* InputBuffer, xPicYUV* OutputPicture)
@@ -545,8 +550,7 @@ void xDecoderSimple::xDecodePictureParallel(xByteBuffer* InputBuffer, xPicYUV* O
     }
     else //divide picture into independent slices
     {
-        const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
-        for (int32 SliceIdx = 0, MCU_IdxFirst = 0; SliceIdx < NumberOfSlices; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
+        for (int32 SliceIdx = 0, MCU_IdxFirst = 0; SliceIdx < m_NumberOfSlices; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
         {
             int32 MCU_IdxLast = xMin(m_NumMCUsInArea, MCU_IdxFirst + m_RestartInterval) - 1;
             
@@ -563,7 +567,7 @@ void xDecoderSimple::xDecodePictureParallel(xByteBuffer* InputBuffer, xPicYUV* O
                 }
             }
         }
-        for (int32 SliceIdx = 0, MCU_IdxFirst = 0; SliceIdx < NumberOfSlices; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
+        for (int32 SliceIdx = 0, MCU_IdxFirst = 0; SliceIdx < m_NumberOfSlices; SliceIdx++, MCU_IdxFirst += m_RestartInterval)
         {
             int32 MCU_IdxLast = xMin(m_NumMCUsInArea, MCU_IdxFirst + m_RestartInterval) - 1;
             m_ThreadPool->addWaitingTask([this, OutputPicture, MCU_IdxFirst, MCU_IdxLast, SliceIdx](int32 /*ThreadIdx*/)
@@ -571,7 +575,7 @@ void xDecoderSimple::xDecodePictureParallel(xByteBuffer* InputBuffer, xPicYUV* O
                     xDecodeSliceParallel(OutputPicture, MCU_IdxFirst, MCU_IdxLast, SliceIdx);
                 });
         }
-        m_ThreadPool->waitUntilTasksFinished(NumberOfSlices);
+        m_ThreadPool->waitUntilTasksFinished(m_NumberOfSlices);
     }
 
     m_TotalPictureIters += 1;
