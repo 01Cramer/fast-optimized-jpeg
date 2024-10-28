@@ -33,8 +33,7 @@ public:
 
   xByteBuffer* getByteBuffer   (                       ) { return m_ByteBuffer; }
   bool         bindByteBuffer  (xByteBuffer* ByteBuffer) { if(m_ByteBuffer != nullptr) { return false; } else { m_ByteBuffer = ByteBuffer; return true; } }
-  xByteBuffer* unbindByteBuffer(                       ) { if(m_ByteBuffer != nullptr) { return nullptr; } else { xByteBuffer* Tmp = m_ByteBuffer; m_ByteBuffer = nullptr; return Tmp; } }
-
+  xByteBuffer* unbindByteBuffer(                       ) { if(m_ByteBuffer != nullptr) { return nullptr; } else { xByteBuffer* Tmp = m_ByteBuffer; m_ByteBuffer = nullptr; return Tmp; } } // potential bug, I think conditon should be m_ByteBuffer == nullptr
   virtual void init() = 0;
 
   bool   getIsByteAligned()           { xCheckAlignment(); return m_ByteAligned; }   
@@ -88,7 +87,7 @@ public:
   void         writeBit  (uint32 Bit);
   void         writeBits (uint32 Bits, uint32 NumberOfBits);
   void         writeByte (uint32 Byte);  
-  void         writeAlign(uint32 Bits);
+  uint32       writeAlign(uint32 Bit);
 
   void         flushToBuffer() { xCheckAlignment(); assert(m_ByteAligned); if(m_RemainigTmpBufferBits) { xFlushEntireTmpToByteBuffer(); }; }
   void         flushToStream(std::ostream* OutStream);

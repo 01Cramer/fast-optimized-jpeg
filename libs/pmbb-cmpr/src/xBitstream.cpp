@@ -245,12 +245,17 @@ void xBitstreamWriter::writeByte(uint32 Byte)
   if(m_ByteAligned && m_RemainigTmpBufferBits == c_TmpBuffBits) { return m_ByteBuffer->appendU8((uint8)Byte); }
   else                                                          { return writeBits(Byte, 8);                  }
 }
-void xBitstreamWriter::writeAlign(uint32 Bits)
+uint32 xBitstreamWriter::writeAlign(uint32 Bit)
 {
-  assert(Bits==0 || Bits==1);
-  uint32 NumBitsUntilByteAligned = getNumBitsUntilByteAligned();
-  if(NumBitsUntilByteAligned) { writeBits(Bits, NumBitsUntilByteAligned); }
-  m_ByteAligned = true;
+    assert(Bit == 0 || Bit == 1);
+    uint32 NumBitsUntilByteAligned = getNumBitsUntilByteAligned();
+    if (NumBitsUntilByteAligned)
+    {
+        uint32 Bits = Bit == 0 ? 0 : (1 << NumBitsUntilByteAligned) - 1;
+        writeBits(Bits, NumBitsUntilByteAligned);
+    }
+    m_ByteAligned = true;
+    return NumBitsUntilByteAligned;
 }
 uint32 xBitstreamWriter::xFlushEntireTmpToByteBuffer()
 {

@@ -46,6 +46,7 @@ protected:
   int32   m_NumMCUsInHeight = NOT_VALID;
   int32   m_NumMCUsInArea   = NOT_VALID;
   int32   m_NumMCUsInSlice  = NOT_VALID;
+  int32   m_NumberOfSlices  = NOT_VALID;
 
   //operation
   int32   m_VerboseLevel    = NOT_VALID;

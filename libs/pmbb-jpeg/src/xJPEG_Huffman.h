@@ -25,6 +25,27 @@ protected:
 
 //=====================================================================================================================================================================================
 
+class xHuffConvertedTable {
+private:
+  xJFIF::tByteV m_HuffCode;
+  xJFIF::xHuffTable::tCodeL m_HuffLen = {0};
+
+public:
+  void initializeTables(const uint8* lengthTable, xJFIF::xHuffTable::eHuffClass isAC); 
+  void clearTables() {
+    m_HuffCode.clear();
+    m_HuffLen.fill(0);
+  }
+  const xJFIF::tByteV& getHuffCode() const {
+    return m_HuffCode;
+  }
+  const xJFIF::xHuffTable::tCodeL& getHuffLen() const {
+    return m_HuffLen;
+  }
+};
+
+//=====================================================================================================================================================================================
+
 class xHuffDecoder : public xHuffCommon
 {
 protected:
@@ -172,7 +193,14 @@ public:
     return xInitEncoderTables(HuffCode, m_HuffLen, HuffTable);
   }
 
-  int32 calcDC(int32 NumBits) const { return m_HuffLen[NumBits] + NumBits; }
+  int32 calcDC(int32 NumBits) {
+    if (m_HuffLen[NumBits] == 0) {
+      //fmt::print("Warning: m_HuffLen[{}] was 0, changed to 16.\n", NumBits);
+      m_HuffLen[NumBits] = 16;
+    }
+
+    return m_HuffLen[NumBits] + NumBits;
+  }
 };
 
 class xHuffEstimatorAC : public xHuffCommon
@@ -188,9 +216,30 @@ public:
     return xInitEncoderTables(HuffCode, m_HuffLen, HuffTable);
   }
 
-  int32 calcAC (int32 Code, int32 NumBits) const { return m_HuffLen[Code] + NumBits; }
-  int32 calcZRL() const { return m_HuffLen[0xF0]; }
-  int32 calcEOB() const { return m_HuffLen[0x00]; }
+  int32 calcAC (int32 Code, int32 NumBits) { 
+    if (m_HuffLen[Code] == 0) {
+      //fmt::print("Warning: m_HuffLen[{}] was 0, changed to 16.\n", Code);
+      m_HuffLen[Code] = 16;
+    }
+
+    return m_HuffLen[Code] + NumBits;
+  }
+  int32 calcZRL() { 
+    if (m_HuffLen[0xF0] == 0) {
+      //fmt::print("Warning: m_HuffLen[0xF0] was 0, changed to 16.\n");
+      m_HuffLen[0xF0] = 16;
+    }
+
+    return m_HuffLen[0xF0]; 
+  }
+  int32 calcEOB() { 
+    if (m_HuffLen[0x00] == 0) {
+      //fmt::print("Warning: m_HuffLen[0x00] was 0, changed to 16.\n");
+      m_HuffLen[0x00] = 16;
+    }
+
+    return m_HuffLen[0x00]; 
+  }
 };
 
 //=====================================================================================================================================================================================
@@ -215,6 +264,53 @@ public:
   void countAC (int32 Code) { m_SymbolCount[Code]++; }
   void countZRL(          ) { m_SymbolCount[0xF0]++; }
   void countEOB(          ) { m_SymbolCount[0x00]++; }
+};
+
+//=====================================================================================================================================================================================
+struct HuffmanNode {
+  int32 symbol;
+  uint64 frequency;
+  HuffmanNode* left;
+  HuffmanNode* right;
+
+  HuffmanNode(int32 sym, uint64 freq) : symbol(sym), frequency(freq), left(nullptr), right(nullptr) {}
+
+};
+
+class xHuffGeneratedTable {
+private:
+  uint8  m_HuffLenLumaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC + 1];
+  //uint32 m_HuffCodeLumaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
+  uint8  m_HuffLenLumaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1];
+  //uint32 m_HuffCodeLumaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC];
+  uint8  m_HuffLenChromaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC + 1];
+  //uint32 m_HuffCodeChromaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
+  uint8  m_HuffLenChromaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1];
+  //uint32 m_HuffCodeChromaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC];
+
+  HuffmanNode* m_Root = nullptr;
+
+  void findHuffmanCodeSizes(HuffmanNode* node, uint8 length, uint8* lengths);
+  void deleteHuffmanNodesHelper(HuffmanNode* node);
+
+public:
+  void zeroTables();
+  void buildHuffmanTree(const uint32* symbolCounts, int32 size, uint8 huffClass, uint8 cmp);
+  void deleteHuffmanNodes();
+  void PrintHuffmanLenTables() const;
+  //Getters
+  const uint8* getHuffLenLumaDC() const {
+    return m_HuffLenLumaDC;
+  }
+  const uint8* getHuffLenLumaAC() const {
+    return m_HuffLenLumaAC;
+  }
+  const uint8* getHuffLenChromaDC() const {
+    return m_HuffLenChromaDC;
+  }
+  const uint8* getHuffLenChromaAC() const {
+    return m_HuffLenChromaAC;
+  }
 };
 
 //=====================================================================================================================================================================================

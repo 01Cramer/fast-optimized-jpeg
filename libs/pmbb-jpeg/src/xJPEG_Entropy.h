@@ -16,10 +16,12 @@ namespace PMBB_NAMESPACE::JPEG {
 class xEntropyCommon
 {
 protected:
-  int16  m_LastDC[xJPEG_Constants::c_MaxComponents];
+  int16  m_LastDC        [xJPEG_Constants::c_MaxComponents];
+  int16* m_LastDCParallel[xJPEG_Constants::c_MaxComponents]{nullptr};
 
 public:
-  uint32 getLastDC   (eCmp   Cmp) const { return m_LastDC[(uint32)Cmp]; }
+  uint32 getLastDC        (eCmp   Cmp)                 const { return m_LastDC[(uint32)Cmp]; }
+  uint32 getLastDCParallel(eCmp   Cmp, int32 SliceIdx) const { return m_LastDCParallel[(uint32)Cmp][SliceIdx]; }
 
 protected:
   static uint32 xNumBits    (uint32 Val) { return 32 - xLZCNT(Val);  }
@@ -71,6 +73,10 @@ protected:
   xHuffEncoderAC*  m_HuffEncoderAC[xJPEG_Constants::c_MaxHuffTabs];
   xBitstreamWriter m_Bitstream;
 
+  //Symbol count tables 
+  uint32 m_SymbolCountDC[2][xJPEG_Constants::c_MaxNumCodeSymbolsDC]; //2 - luma nad chroma
+  uint32 m_SymbolCountAC[2][xJPEG_Constants::c_MaxNumCodeSymbolsAC]; //2 - luma nad chroma
+
 public:
   xEntropyEncoder () { memset(m_HuffEncoderDC, 0, sizeof(m_HuffEncoderDC)); memset(m_HuffEncoderAC, 0, sizeof(m_HuffEncoderAC)); }
   ~xEntropyEncoder() { UnInit(); }
@@ -80,6 +86,23 @@ public:
   void  StartSlice (xByteBuffer* ByteBuffer);
   void  FinishSlice();
   void  EncodeBlock(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC);
+  void  CountSymbolStart();
+  void  CountSymbolBlock(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC);
+  void  PrintSymbolStats();
+
+  //Getters
+  const uint32* GetSymbolCountLumaDC() const {
+    return &m_SymbolCountDC[0][0];
+  }
+  const uint32* GetSymbolCountChromaDC() const {
+    return &m_SymbolCountDC[1][0];
+  }
+  const uint32* GetSymbolCountLumaAC() const {
+    return &m_SymbolCountAC[0][0];
+  }
+  const uint32* GetSymbolCountChromaAC() const {
+    return &m_SymbolCountAC[1][0];
+  }
 };
 
 //=====================================================================================================================================================================================
@@ -115,12 +138,26 @@ protected:
 public:
   xEntropyEstimator () { memset(m_HuffEstimatorDC, 0, sizeof(m_HuffEstimatorDC)); memset(m_HuffEstimatorAC, 0, sizeof(m_HuffEstimatorAC)); }
   ~xEntropyEstimator() { UnInit(); }
-  bool  Init  (std::vector<xJFIF::xHuffTable>& HuffTables);
+  bool  Init          (std::vector<xJFIF::xHuffTable>& HuffTables);
+  void  InitParallelDC(int16 NumberOfSlices);
   void  UnInit();
+  
+  void  destroyParallelDC() { delete[] m_LastDCParallel[0]; delete[] m_LastDCParallel[1]; delete[] m_LastDCParallel[2]; }
 
   void  StartSlice() { xResetLastDC(); }
-  int32 EstimateBlock(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC);
-  int32 EstimateBlockStateless(const int16* ScanCoeff, int32 LastDC, int32 HuffTableIdDC, int32 HuffTableIdAC) const;
+  void ResetParallelDC(int16 NumberOfSlices)
+  {
+      for (int i = 0; i < NumberOfSlices; i++)
+      {
+          m_LastDCParallel[0][i] = 0;
+          m_LastDCParallel[1][i] = 0;
+          m_LastDCParallel[2][i] = 0;
+      }
+  }
+  int32 EstimateBlock                 (const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC);
+  int32 EstimateBlockParallel         (const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC, int32 SliceIdx);
+  int32 EstimateBlockParallelStateless(const int16* ScanCoeff, eCmp Cmp, int32 HuffTableIdDC, int32 HuffTableIdAC, int32 BlockIdx);
+  int32 EstimateBlockStateless        (const int16* ScanCoeff, int32 LastDC, int32 HuffTableIdDC, int32 HuffTableIdAC) const;
 
 protected:
   int32 xEstimateBlockCommon(const int16* ScanCoeff, int32 DeltaDC, int32 HuffTableIdDC, int32 HuffTableIdAC) const;

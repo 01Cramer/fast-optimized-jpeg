@@ -16,8 +16,8 @@ set(SRCLIST_PIC_C src/xPicCommon.cpp src/xPic.cpp src/xPlane.cpp)
 set(SRCLIST_IO_H src/xSeq.h   src/xStream.h  )
 set(SRCLIST_IO_C src/xSeq.cpp src/xStream.cpp)
 
-set(SRCLIST_UTILS_H src/xVec.h src/xHelpersSIMD.h  src/xFmtScn.h   src/xMathUtils.h   src/xTestUtils.h  )
-set(SRCLIST_UTILS_C                                src/xFmtScn.cpp src/xMathUtils.cpp src/xTestUtils.cpp)
+set(SRCLIST_UTILS_H src/xVec.h src/xHelpersSIMD.h  src/xFmtScn.h   src/xMathUtils.h   src/xTestUtils.h  src/xQueue.h  src/xEvent.h  src/xThreadPool.h)
+set(SRCLIST_UTILS_C                                src/xFmtScn.cpp src/xMathUtils.cpp src/xTestUtils.cpp  src/xThreadPool.cpp)
 
 set(SRCLIST_PUBLIC  ${SRCLIST_COMMON_H} ${SRCLIST_DIST_H} ${SRCLIST_PIXOPS_H} ${SRCLIST_CLR_H} ${SRCLIST_PIC_H} ${SRCLIST_THREAD_H} ${SRCLIST_IO_H} ${SRCLIST_UTILS_H})
 set(SRCLIST_PRIVATE ${SRCLIST_COMMON_C} ${SRCLIST_DIST_C} ${SRCLIST_PIXOPS_C} ${SRCLIST_CLR_C} ${SRCLIST_PIC_C} ${SRCLIST_THREAD_C} ${SRCLIST_IO_C} ${SRCLIST_UTILS_C})

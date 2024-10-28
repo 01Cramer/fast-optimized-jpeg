@@ -1,4 +1,5 @@
 #include "xJPEG_Huffman.h"
+#include <queue>
 
 namespace PMBB_NAMESPACE::JPEG {
 
@@ -67,6 +68,129 @@ int32 xHuffCommon::xFillTmpCodes(uint32* Codes, const uint8* Lenghts, int32 /*Nu
     si++;
   }
   return true;
+}
+//=============================================================================================================================================================================
+// xHuffConvertedTable
+//=====================================================================================================================================================================================
+void xHuffConvertedTable::initializeTables(const uint8* lengthTable, xJFIF::xHuffTable::eHuffClass isAC)
+{
+  int32 maxSymbol = (int8)isAC ? 255 : 15;
+
+  std::array<byte, 32> tmpHuffLen = { 0 };
+  for (int32 i = 0; i <= maxSymbol + 1; ++i) {
+    int32 length = lengthTable[i];
+
+    if (length > 0 && length <= maxSymbol + 1){
+      tmpHuffLen[length - 1]++;
+    }
+  }
+
+  // Procedure for limiting code lengths to 16 bits
+  uint8 idx = 31;
+  while (idx > 15)
+  {
+    if (tmpHuffLen[idx] == 0)
+    {
+      idx--;
+      continue;
+    }
+    uint8  j = idx - 2;
+    while (j > 0 && tmpHuffLen[j] == 0)
+      j--;
+    tmpHuffLen[idx] -= 2;
+    tmpHuffLen[idx - 1]++;
+    tmpHuffLen[j + 1] += 2;
+    tmpHuffLen[j]--;
+  }
+  while (idx > 0 && tmpHuffLen[idx] == 0)
+    idx--;
+
+  tmpHuffLen[idx]--;
+
+
+  std::copy(tmpHuffLen.begin(), tmpHuffLen.begin() + 16, m_HuffLen.begin());
+
+
+  int32 NumLengths = 0;
+
+  for (int32 i = 0; i < m_HuffLen.size(); ++i) {
+    NumLengths += m_HuffLen[i];
+    //fmt::print("m_HuffLen[{}] = {}\n", i, m_HuffLen[i]);
+  }
+
+  //for (int32 i = 0; i < tmpHuffLen.size(); ++i) {
+  //  fmt::print("tmpHuffLen[{}] = {}\n", i, tmpHuffLen[i]);
+  //}
+
+  if (!(int8)isAC) {  
+
+    std::vector<std::pair<uint16, uint16>> valueIndexPairs(16);
+
+    for (uint16 i = 0; i < 16; ++i) {
+      valueIndexPairs[i] = { lengthTable[i], i };
+    }
+
+    std::sort(valueIndexPairs.begin(), valueIndexPairs.end(),
+      [](const std::pair<uint16_t, uint16>& a, const std::pair<uint16_t, uint16>& b) {
+        if (a.first == 0 && b.first != 0) {
+          return false;
+        }
+        else if (a.first != 0 && b.first == 0) {
+          return true;
+        }
+        else {
+          return a.first < b.first; // standard comparison for non-zero values
+        }
+      });
+
+    uint16 count = 0;
+    for (const auto& pair : valueIndexPairs) {
+      if (count >= NumLengths) {
+        break;
+      }
+      m_HuffCode.push_back(static_cast<byte>(pair.second));
+      ++count;
+    }
+
+    //for (int32 i = 0; i < m_HuffCode.size(); ++i) {
+    //  fmt::print("m_HuffCode[{}] = {:#04X}\n", i, m_HuffCode[i]);
+    //}
+  }
+  else {
+    std::vector<std::pair<uint16, uint16>> valueIndexPairs(256);
+
+    for (uint16 i = 0; i < 256; ++i) {
+      valueIndexPairs[i] = { lengthTable[i], i };
+    }
+
+    std::sort(valueIndexPairs.begin(), valueIndexPairs.end(),
+      [](const std::pair<uint16_t, uint16>& a, const std::pair<uint16_t, uint16>& b) {
+        if (a.first == 0 && b.first != 0) {
+          return false; 
+        }
+        else if (a.first != 0 && b.first == 0) {
+          return true; 
+        }
+        else {
+          return a.first < b.first; // standard comparison for non-zero values
+        }
+      });
+
+
+    uint16 count = 0;
+    for (const auto& pair : valueIndexPairs) {
+      if (count >= NumLengths) {
+        break; 
+      }
+      m_HuffCode.push_back(static_cast<byte>(pair.second));
+      ++count; 
+    }
+
+   /* for (int32 i = 0; i < m_HuffCode.size(); ++i) {
+      fmt::print("m_HuffCode[{}] = {:#04X}\n", i, m_HuffCode[i]);
+    }*/
+
+  }
 }
 
 //=============================================================================================================================================================================
@@ -186,6 +310,158 @@ bool xHuffDecoder::xInitTables(const xJFIF::xHuffTable& HuffTable)
   }
 
   return true;
+}
+
+//=============================================================================================================================================================================
+// xHuffGeneratedTable
+//=====================================================================================================================================================================================
+void xHuffGeneratedTable::zeroTables() {
+  std::memset(m_HuffLenLumaDC, 0, sizeof(m_HuffLenLumaDC));
+  //std::memset(m_HuffCodeLumaDC, 0, sizeof(m_HuffCodeLumaDC));
+  std::memset(m_HuffLenLumaAC, 0, sizeof(m_HuffLenLumaAC));
+  //std::memset(m_HuffCodeLumaAC, 0, sizeof(m_HuffCodeLumaAC));
+  std::memset(m_HuffLenChromaDC, 0, sizeof(m_HuffLenChromaDC));
+  //std::memset(m_HuffCodeChromaDC, 0, sizeof(m_HuffCodeChromaDC));
+  std::memset(m_HuffLenChromaAC, 0, sizeof(m_HuffLenChromaAC));
+  //std::memset(m_HuffCodeChromaAC, 0, sizeof(m_HuffCodeChromaAC));
+}
+
+void xHuffGeneratedTable::findHuffmanCodeSizes(HuffmanNode* node, uint8 length, uint8* lengths) {
+  if (node == nullptr) return;
+
+  if (node->left == nullptr && node->right == nullptr) {
+    lengths[node->symbol] = length;
+  }
+  else {
+    findHuffmanCodeSizes(node->left, length + 1, lengths);
+    findHuffmanCodeSizes(node->right, length + 1, lengths);
+  }
+}
+
+void xHuffGeneratedTable::buildHuffmanTree(const uint32* symbolCounts, int32 size, uint8 huffClass, uint8 cmp) {
+  using NodePtr = HuffmanNode*;
+  auto compare = [](const NodePtr& lhs, const NodePtr& rhs) {   // Comparison functor for pointers to HuffmanNode
+    if (lhs->frequency == rhs->frequency) {
+      return lhs->symbol < rhs->symbol; // Choose the node with the larger `i` (symbol) when frequencies are equal
+    }
+    return lhs->frequency > rhs->frequency;
+    };
+
+  std::priority_queue<NodePtr, std::vector<NodePtr>, decltype(compare)> minHeap(compare);
+
+  minHeap.push(new HuffmanNode(uint32(size), uint64(1)));
+  for (int i = 0; i < size; ++i) {
+    if (symbolCounts[i] > 0) {
+      minHeap.push(new HuffmanNode(i, symbolCounts[i]));
+    }
+  }
+
+  while (minHeap.size() > 1) {
+    NodePtr right = minHeap.top(); minHeap.pop();
+    NodePtr left = minHeap.top(); minHeap.pop();
+
+    NodePtr combinedNode = new HuffmanNode(-1, left->frequency + right->frequency);
+    combinedNode->left = left;
+    combinedNode->right = right;
+
+    minHeap.push(combinedNode);
+  }
+
+  m_Root = minHeap.top();
+
+  if (cmp == 0) { // Luma
+    if (huffClass == 0) { // DC
+      findHuffmanCodeSizes(m_Root, 0, m_HuffLenLumaDC);
+    }
+    else { // AC
+      findHuffmanCodeSizes(m_Root, 0, m_HuffLenLumaAC);
+    }
+  }
+  else { // Chroma
+    if (huffClass == 0) { // DC
+      findHuffmanCodeSizes(m_Root, 0, m_HuffLenChromaDC);
+    }
+    else { // AC
+      findHuffmanCodeSizes(m_Root, 0, m_HuffLenChromaAC);
+    }
+  }
+}
+
+void xHuffGeneratedTable::deleteHuffmanNodesHelper(HuffmanNode* node) {
+  if (node == nullptr) return;
+
+  deleteHuffmanNodesHelper(node->left);
+  deleteHuffmanNodesHelper(node->right);
+
+  delete node;
+}
+
+void xHuffGeneratedTable::deleteHuffmanNodes() {
+  deleteHuffmanNodesHelper(m_Root);
+  m_Root = nullptr;
+}
+
+void xHuffGeneratedTable::PrintHuffmanLenTables() const {
+
+  fmt::print("Luma DC Lengths:\n");
+  for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsDC + 1; ++i) {
+    fmt::print("{} ", m_HuffLenLumaDC[i]);
+  }
+  fmt::print("\n");
+
+  //fmt::print("Luma DC Codes (hex):\n");
+  //for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsDC; ++i) {
+  //  fmt::print("{:04X} ", m_HuffCodeLumaDC[i]);
+  //}
+  //fmt::print("\n");
+
+  fmt::print("Chroma DC Lengths:\n");
+  for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsDC + 1; ++i) {
+    fmt::print("{} ", m_HuffLenChromaDC[i]);
+  }
+  fmt::print("\n");
+
+  //fmt::print("Chroma DC Codes (hex):\n");
+  //for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsDC; ++i) {
+  //  fmt::print("{:04X} ", m_HuffCodeChromaDC[i]);
+  //}
+  //fmt::print("\n");
+
+  fmt::print("Luma AC Lengths:\n");
+  for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1; ++i) {
+    fmt::print("{:4} ", m_HuffLenLumaAC[i]);
+    if ((i + 1) % 16 == 0) {
+      fmt::print("\n");
+    }
+  }
+  fmt::print("\n");
+
+  //fmt::print("Luma AC Codes (hex):\n");
+  //for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC; ++i) {
+  //  fmt::print("{:04X} ", m_HuffCodeLumaAC[i]);
+  //  if ((i + 1) % 16 == 0) {
+  //    fmt::print("\n");
+  //  }
+  //}
+  //fmt::print("\n");
+
+  fmt::print("Chroma AC Lengths:\n");
+  for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1; ++i) {
+    fmt::print("{:4} ", m_HuffLenChromaAC[i]);
+    if ((i + 1) % 16 == 0) {
+      fmt::print("\n");
+    }
+  }
+  fmt::print("\n");
+
+  //fmt::print("Chroma AC Codes (hex):\n");
+  //for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC; ++i) {
+  //  fmt::print("{:04X} ", m_HuffCodeChromaAC[i]);
+  //  if ((i + 1) % 16 == 0) {
+  //    fmt::print("\n");
+  //  }
+  //}
+  //fmt::print("\n");
 }
 
 //=====================================================================================================================================================================================

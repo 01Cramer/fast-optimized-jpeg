@@ -24,7 +24,7 @@ void xAppJPEG::registerCmdParams()
   m_CfgParser.addCmdParm("ps" , "PictureSize"   , "", "PictureSize"   );
   m_CfgParser.addCmdParm("pw" , "PictureWidth"  , "", "PictureWidth"  );
   m_CfgParser.addCmdParm("ph" , "PictureHeight" , "", "PictureHeight" );
-  m_CfgParser.addCmdParm("ph" , "PictureType"   , "", "PictureType"   );
+  m_CfgParser.addCmdParm("pt" , "PictureType"   , "", "PictureType"   );
   m_CfgParser.addCmdParm("bd" , "BitDepth"      , "", "BitDepth"      );
   m_CfgParser.addCmdParm("cf" , "ChromaFormat"  , "", "ChromaFormat"  );
   m_CfgParser.addCmdParm("fr" , "FrameRate"     , "", "FrameRate"     );
@@ -33,7 +33,9 @@ void xAppJPEG::registerCmdParams()
   //jpeg-specific
   m_CfgParser.addCmdParm("imp", "Implementation" , "", "Implementation" );
   m_CfgParser.addCmdParm("q"  , "Quality"        , "", "Quality"        );
-  m_CfgParser.addCmdParm("ri" , "RestartInterval", "", "RestartInterval");  
+  m_CfgParser.addCmdParm("ri" , "RestartInterval", "", "RestartInterval"); 
+  m_CfgParser.addCmdParm("oht", "OptimizeHuffTable", "", "OptimizeHuffTable");
+  m_CfgParser.addCmdParm("dr", "DoubleRDOQ", "", "DoubleRDOQ");
   //rdoq-specific
   m_CfgParser.addCmdParm("rol", "OptimizeLuma"     , "", "OptimizeLuma"     );
   m_CfgParser.addCmdParm("roc", "OptimizeChroma"   , "", "OptimizeChroma"   );
@@ -104,9 +106,11 @@ bool xAppJPEG::readConfiguration()
 
   m_NumberOfFrames = m_CfgParser.getParam1stArg("NumberOfFrames", -1             );  
   //jpeg-specific
-  m_Implementation  = m_CfgParser.getParam1stArg("Implementation"  , 1 );
-  m_Quality         = m_CfgParser.getParam1stArg("Quality"         , 99);
-  m_RestartInterval = m_CfgParser.getParam1stArg("RestartInterval" , 0 );
+  m_Implementation    = m_CfgParser.getParam1stArg("Implementation"  , 1 );
+  m_Quality           = m_CfgParser.getParam1stArg("Quality"         , 99);
+  m_RestartInterval   = m_CfgParser.getParam1stArg("RestartInterval" , NOT_VALID);
+  m_OptimizeHuffTable = m_CfgParser.getParam1stArg("OptimizeHuffTable", 1);
+  m_DoubleRDOQ        = m_CfgParser.getParam1stArg("DoubleRDOQ", 0);
   //rdoq-specific
   m_OptimizeLuma      = m_CfgParser.getParam1stArg("OptimizeLuma"     , 1);
   m_OptimizeChroma    = m_CfgParser.getParam1stArg("OptimizeChroma"   , 1);
@@ -153,6 +157,8 @@ std::string xAppJPEG::formatConfiguration()
   Config += fmt::format("Implementation    = {}\n", m_Implementation );
   Config += fmt::format("Quality           = {}\n", m_Quality        );
   Config += fmt::format("RestartInterval   = {}\n", m_RestartInterval);
+  Config += fmt::format("OptimizeHuffTable = {}\n", m_OptimizeHuffTable);
+  Config += fmt::format("DoubleRDOQ        = {}\n", m_DoubleRDOQ);
   //rdoq-specific
   Config += fmt::format("OptimizeLuma      = {}\n", m_OptimizeLuma     );
   Config += fmt::format("OptimizeChroma    = {}\n", m_OptimizeChroma   );
@@ -226,15 +232,15 @@ xAppJPEG::eRes xAppJPEG::setupSeqAndBuffs()
   
   //buffers
   m_PicOrg4XX = new xPicYUV(m_PictureSize, m_BitDepth, m_ChromaFormat, m_PicMargin);
-  if(m_WriteRecon) { m_PicRec4XX = new xPicYUV(m_PictureSize, m_BitDepth, m_ChromaFormat, m_PicMargin); }
+  if(m_Decode) { m_PicRec4XX = new xPicYUV(m_PictureSize, m_BitDepth, m_ChromaFormat, m_PicMargin); }
   if(m_PictureType == eImgTp::RGB)
   {
     m_PicOrgRGB = new xPicP(m_PictureSize, m_BitDepth, 0);
-    if(m_WriteRecon) { m_PicRecRGB = new xPicP(m_PictureSize, m_BitDepth, 0); }
+    if(m_Decode) { m_PicRecRGB = new xPicP(m_PictureSize, m_BitDepth, 0); }
     if(m_ChromaFormat != eCrF::CF444)
     {
       m_PicOrg444 = new xPicYUV(m_PictureSize, m_BitDepth, eCrF::CF444, m_PicMargin);
-      if(m_WriteRecon) { m_PicRec444 = new xPicYUV(m_PictureSize, m_BitDepth, eCrF::CF444, m_PicMargin); }
+      if(m_Decode) { m_PicRec444 = new xPicYUV(m_PictureSize, m_BitDepth, eCrF::CF444, m_PicMargin); }
     }
   }
 
@@ -310,15 +316,18 @@ void xAppJPEG::createProcessors()
     m_EncoderRDOQ.create(m_PictureSize, m_ChromaFormat);
     m_EncoderRDOQ.initBaseMarkers();
     m_EncoderRDOQ.initQuant(m_Quality, m_QuantTabLayout);
+    m_EncoderRDOQ.setThreadPool(m_NumberOfThreads, m_PictureSize[0] * m_PictureSize[1]);
     m_EncoderRDOQ.initEntropy(m_RestartInterval);
     m_EncoderRDOQ.setMarkerEmit(true, true, true);
-    m_EncoderRDOQ.setRDOQ(m_OptimizeLuma, m_OptimizeChroma, m_ProcessZeroCoeffs, m_NumBlockOptPasses);
+    m_EncoderRDOQ.setHuffmanOptimization(m_OptimizeHuffTable);
+    m_EncoderRDOQ.setRDOQ(m_OptimizeLuma, m_OptimizeChroma, m_ProcessZeroCoeffs, m_NumBlockOptPasses, m_DoubleRDOQ);
     m_EncoderRDOQ.setGatherTimeStats(m_PrintDebug);
     if(m_Decode)
     {
       m_DecoderSimple.setVerboseLevel(m_VerboseLevel);
       m_DecoderSimple.create();
       m_DecoderSimple.setGatherTimeStats(m_PrintDebug);
+      m_DecoderSimple.passThreadPool(m_EncoderRDOQ.getThreadPool());
     }
     break;
 #if X_PMBB_HAS_JPEG_TURBO
@@ -390,10 +399,10 @@ xAppJPEG::eRes xAppJPEG::processAllFrames()
 
     tTimePoint T5 = m_GatherTime ? tClock::now() : tTimePoint::min();
 
-    //jpeg decompression    
+    //jpeg decompression   
     if(m_Decode)
     {
-      if(f == 0 && m_Implementation < 2) { m_DecoderSimple.init(&m_OutBuffer); }
+      if(m_Implementation < 2) { m_DecoderSimple.init(&m_OutBuffer); }
       switch(m_Implementation)
       {
       case 0: m_DecoderSimple.decode(&m_OutBuffer, m_PicRec4XX); break;
@@ -442,7 +451,26 @@ xAppJPEG::eRes xAppJPEG::processAllFrames()
 
     if(m_PrintDebug) { fmt::print("\n"); }
   }
-
+  if (m_Implementation == 1)
+  {
+      if (m_NumberOfThreads != 0) {
+          m_EncoderRDOQ.getThreadPool()->destroy();
+          delete m_EncoderRDOQ.getThreadPool();
+          if (m_RestartInterval != 0)
+          {
+              delete[] m_EncoderRDOQ.getParallelEntropyEnc();
+              delete[] m_EncoderRDOQ.getTmpSliceBuffer();
+              delete[] m_EncoderRDOQ.getSliceBuffer();
+              delete[] m_EncoderRDOQ.getEstNumBitsSlice();
+              delete[] m_DecoderSimple.getParallelEntropyBuffer();
+              delete[] m_DecoderSimple.getParallelEntropyDecoder();
+              if (m_EncoderRDOQ.getUseRDOQ())
+              {
+                  m_EncoderRDOQ.getEntropyEstimator()->destroyParallelDC();
+              }
+          }
+      }
+  }
   return eRes::Good;
 }
 
@@ -667,7 +695,16 @@ std::string xAppJPEG::formatResultsStdOut()
   }
   return Result;
 }
+std::string xAppJPEG::formatResultsFile()
+{
+  std::string Result; Result.reserve(xMemory::c_MemSizePageBase);
 
+  Result += fmt::format("Quality = {}\n", m_Quality);
+  Result += fmt::format("Bitrate = {:.3f} kiB/s\n", m_Bitrate / 1024);
+  Result += fmt::format("PSNR-Y = {:.6f} dB\n", m_AvgPSNR_YUV[0]);
+
+  return Result;
+}
 //===============================================================================================================================================================================================================
 
 } //end of namespace PMBB::JPEG

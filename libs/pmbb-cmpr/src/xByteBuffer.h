@@ -99,8 +99,10 @@ public:
   void     appendU64_LE(uint64 Data) { assert((m_BufferSize - (m_DataSize + m_DataOffset)) >= 8); *((uint64*)(m_Buffer + m_DataOffset + m_DataSize)) = Data;               m_DataSize+=8; }
 
   //transfer - read from beggining (pointed by DataOffset) with DataOffset update AND write at the end (pointed by DataOffset + DataSize) with DataSize update
-  bool     transfer         (xByteBuffer* Src, int32 Size);
-  bool     transfer         (xByteBuffer* Src) { return transfer(Src, Src->getDataSize()); }
+  bool     transfer                 (xByteBuffer* Src, int32 Size);
+  bool     transfer                 (xByteBuffer* Src) { return transfer(Src, Src->getDataSize()); }
+  bool     transferParallel         (xByteBuffer* Src, int32 Size);
+  bool     transferParallel         (xByteBuffer* Src) { return transferParallel(Src, Src->getDataSize()); }
 
   //align - moves data to begin of the buffer
   void     align            ();
