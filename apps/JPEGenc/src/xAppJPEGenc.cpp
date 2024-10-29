@@ -328,6 +328,7 @@ void xAppJPEG::createProcessors()
       m_DecoderSimple.create();
       m_DecoderSimple.setGatherTimeStats(m_PrintDebug);
       m_DecoderSimple.passThreadPool(m_EncoderRDOQ.getThreadPool());
+      if(m_RestartInterval != 0 && m_NumberOfThreads != 0){ m_DecoderSimple.initParallel(m_PictureSize, m_ChromaFormat, m_RestartInterval); }
     }
     break;
 #if X_PMBB_HAS_JPEG_TURBO
@@ -455,7 +456,6 @@ xAppJPEG::eRes xAppJPEG::processAllFrames()
   {
       if (m_NumberOfThreads != 0) {
           m_EncoderRDOQ.getThreadPool()->destroy();
-          delete m_EncoderRDOQ.getThreadPool();
           if (m_RestartInterval != 0)
           {
               delete[] m_EncoderRDOQ.getParallelEntropyEnc();

@@ -239,46 +239,55 @@ void xEncoderSimple::xEncodeBlock(const uint16* SamplesOrg, eCmp CmpId)
 
 void xDecoderSimple::init(int32V2 PictureSize, eCrF ChromaFormat, int32 Quality, int32 RestartInterval)
 {
-  initCodecCommon(PictureSize, ChromaFormat);
+    initCodecCommon(PictureSize, ChromaFormat);
 
-  if      (RestartInterval == NOT_VALID && m_ThreadPool != nullptr) { m_RestartInterval = m_NumMCUsInArea / m_ThreadPool->getNumThreads(); }
-  else if (RestartInterval == NOT_VALID)                            { m_RestartInterval = 0; }
-  else                                                              { m_RestartInterval = RestartInterval; }
+    m_NumMCUsInSlice = RestartInterval != 0 ? RestartInterval : m_NumMCUsInArea;
 
-  m_NumMCUsInSlice  = m_RestartInterval != 0 ? m_RestartInterval : m_NumMCUsInArea;
-  m_NumberOfSlices  = m_RestartInterval != 0 ? (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval : 1;
+    m_Quality = Quality;
 
-  m_Quality         = Quality;
+    //init markers
+    m_APP0.InitDefault();
+    m_QT.resize(2);
+    m_QT[0].Init(0, eCmp::LM, Quality);
+    m_QT[1].Init(1, eCmp::CB, Quality); //any chroma so use CB
+    m_RestartInterval = RestartInterval;
+    m_SOF0.Init(m_PictureHeight, m_PictureWidth, 8, ChromaFormat, 2);
+    m_HT.resize(4);
+    m_HT[0].InitDefault(0, xJFIF::xHuffTable::eHuffClass::DC, eCmp::LM);
+    m_HT[1].InitDefault(0, xJFIF::xHuffTable::eHuffClass::AC, eCmp::LM);
+    m_HT[2].InitDefault(1, xJFIF::xHuffTable::eHuffClass::DC, eCmp::CB); //any chroma so use CB
+    m_HT[3].InitDefault(1, xJFIF::xHuffTable::eHuffClass::AC, eCmp::CB);
+    m_SOS.Init(m_SOF0.getNumComponents(), 0, 1);
 
-  //init markers
-  m_APP0.InitDefault();
-  m_QT.resize(2);
-  m_QT[0].Init(0, eCmp::LM, Quality);
-  m_QT[1].Init(1, eCmp::CB, Quality); //any chroma so use CB
-  m_SOF0.Init(m_PictureHeight, m_PictureWidth, 8, ChromaFormat, 2);
-  m_HT.resize(4);
-  m_HT[0].InitDefault(0, xJFIF::xHuffTable::eHuffClass::DC, eCmp::LM);
-  m_HT[1].InitDefault(0, xJFIF::xHuffTable::eHuffClass::AC, eCmp::LM);
-  m_HT[2].InitDefault(1, xJFIF::xHuffTable::eHuffClass::DC, eCmp::CB); //any chroma so use CB
-  m_HT[3].InitDefault(1, xJFIF::xHuffTable::eHuffClass::AC, eCmp::CB);
-  m_SOS.Init(m_SOF0.getNumComponents(), 0, 1);
+    //init toolbox
+    m_Quant.Init(m_QT);
+    m_EntropyDec.Init(m_HT);
+    int32 NumBlocksInMCU = m_SampFactorHor[0] * m_SampFactorVer[0] + m_SampFactorHor[1] * m_SampFactorVer[1] * 2;
+    int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * 256;
+    m_EntropyBuffer.resize(MaxEncodedSliceSize);
+}
+void xDecoderSimple::initParallel(int32V2 PictureSize, eCrF ChromaFormat, int32 RestartInterval)
+{
+    initCodecCommon(PictureSize, ChromaFormat);
 
-  //init toolbox
-  m_Quant     .Init(m_QT);
-  m_EntropyDec.Init(m_HT);
-  int32 NumBlocksInMCU      = m_SampFactorHor[0] * m_SampFactorVer[0] + m_SampFactorHor[1] * m_SampFactorVer[1] * 2;
-  int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * 256;
-  m_EntropyBuffer.resize(MaxEncodedSliceSize);
-  if (m_RestartInterval != 0 && m_ThreadPool != nullptr)
-  {
-      m_ParallelEntropyBuffer  = new xByteBuffer    [m_NumberOfSlices];
-      m_ParallelEntropyDecoder = new xEntropyDecoder[m_NumberOfSlices];
-      for (int i = 0; i < m_NumberOfSlices; i++)
-      {
-          m_ParallelEntropyBuffer[i].create(MaxEncodedSliceSize);
-          m_ParallelEntropyDecoder[i].Init(m_HT);
-      }
-  }
+    if (RestartInterval == NOT_VALID && m_ThreadPool != nullptr) { m_RestartInterval = m_NumMCUsInArea / m_ThreadPool->getNumThreads(); }
+    else if (RestartInterval == NOT_VALID) { m_RestartInterval = 0; }
+    else { m_RestartInterval = RestartInterval; }
+
+    m_NumMCUsInSlice = m_RestartInterval != 0 ? m_RestartInterval : m_NumMCUsInArea;
+    m_NumberOfSlices = m_RestartInterval != 0 ? (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval : 1;
+
+    int32 NumBlocksInMCU = m_SampFactorHor[0] * m_SampFactorVer[0] + m_SampFactorHor[1] * m_SampFactorVer[1] * 2;
+    int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * 256;
+    if (m_RestartInterval != 0 && m_ThreadPool != nullptr)
+    {
+        m_ParallelEntropyBuffer = new xByteBuffer[m_NumberOfSlices];
+        m_ParallelEntropyDecoder = new xEntropyDecoder[m_NumberOfSlices];
+        for (int i = 0; i < m_NumberOfSlices; i++)
+        {
+            m_ParallelEntropyBuffer[i].create(MaxEncodedSliceSize);
+        }
+    }
 }
 bool xDecoderSimple::init(xByteBuffer* InputBuffer)
 {
@@ -384,17 +393,16 @@ bool xDecoderSimple::init(xByteBuffer* InputBuffer)
 
   //init toolbox
   m_Quant     .Init(m_QT);
-  m_EntropyDec.Init(m_HT);
-  int32 NumBlocksInMCU      = m_SampFactorHor[0] * m_SampFactorVer[0] + m_SampFactorHor[1] * m_SampFactorVer[1] * 2;
-  int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * 256;
-  m_EntropyBuffer.resize(MaxEncodedSliceSize);
+  if (m_RestartInterval == 0 || m_ThreadPool == nullptr) {
+      m_EntropyDec.Init(m_HT);
+      int32 NumBlocksInMCU = m_SampFactorHor[0] * m_SampFactorVer[0] + m_SampFactorHor[1] * m_SampFactorVer[1] * 2;
+      int32 MaxEncodedSliceSize = m_NumMCUsInSlice * NumBlocksInMCU * 256;
+      m_EntropyBuffer.resize(MaxEncodedSliceSize);
+  }
   if (m_RestartInterval != 0 && m_ThreadPool != nullptr)
   {
-      m_ParallelEntropyBuffer  = new  xByteBuffer    [m_NumberOfSlices];
-      m_ParallelEntropyDecoder = new  xEntropyDecoder[m_NumberOfSlices];
       for (int i = 0; i < m_NumberOfSlices; i++)
       {
-          m_ParallelEntropyBuffer[i].create(MaxEncodedSliceSize);
           m_ParallelEntropyDecoder[i].Init(m_HT);
       }
   }

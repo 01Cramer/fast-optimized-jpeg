@@ -50,7 +50,7 @@ protected:
   xHuffConvertedTable m_HuffConvTable[xJPEG_Constants::c_MaxHuffTabs];
   xHuffGeneratedTable m_HuffGenTable;
   
-  xThreadPool*        m_ThreadPool = nullptr;
+  std::shared_ptr<xThreadPool> m_ThreadPool;
  
   //Buffers
   xPicYUV* m_PicYCbCr444 = nullptr;
@@ -93,7 +93,7 @@ public:
 
   void  setThreadPool(int32 NumThreads, int32 QueueSize);
   
-  xThreadPool*     getThreadPool        () { return m_ThreadPool; }
+  std::shared_ptr<xThreadPool> getThreadPool(){ return m_ThreadPool; }
   xByteBuffer*     getTmpSliceBuffer    () { return m_TmpSliceBuffer; }
   xByteBuffer*     getSliceBuffer       () { return m_SliceBuffer; }
   int64V4*         getEstNumBitsSlice   () { return m_EstNumBitsSlice; }
