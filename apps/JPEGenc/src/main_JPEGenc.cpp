@@ -66,7 +66,7 @@ Usage:
  -cp   CalkPSNR           Calculate PSNR for reconstructed picture (default 1) [optional]
 
  -oht  OptimizeHuffTable  Generate optimized Huffman tables (default 1) [optional]
- -rd   DoubleRDOQ         Use double RDOQ [0 = disable, 1 = enable basic, 2 = enable modified] (default 0) [optional]
+ -dr   DoubleRDOQ         Use double RDOQ [0 = disable, 1 = enable basic, 2 = enable modified] (default 0) [optional]
  -rol  OptimizeLuma       Apply RDOQ to luma blocks   (default 1) [optional]
  -roc  OptimizeChroma     Apply RDOQ to chroma blocks (default 1) [optional]
  -rpz  ProcessZeroCoeffs  Try optimize coeffs initially quantized to 0 (default 0) [optional]

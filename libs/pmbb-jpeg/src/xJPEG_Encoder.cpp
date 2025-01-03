@@ -365,9 +365,12 @@ void xAdvancedEncoder::xEncodePicture(xByteBuffer* Buffer, const xPicYUV* Pictur
     m_HT[2].InitCustom(m_HuffConvTable[2].getHuffSymbols(), m_HuffConvTable[2].getHuffLenCount()); // Chroma DC
     m_HT[3].InitCustom(m_HuffConvTable[3].getHuffSymbols(), m_HuffConvTable[3].getHuffLenCount()); // Chroma AC
 
-    m_EntropyEnc.Init(m_HT);
-    if (m_UseRDOQ && m_DoubleRDOQ)
+    if (m_UseRDOQ && m_DoubleRDOQ) {
       m_EntropyEst.Init(m_HT);
+    }
+    else {
+      m_EntropyEnc.Init(m_HT);
+    }
   }
 
   //Basic Double RDOQ
@@ -665,16 +668,21 @@ void xAdvancedEncoder::xEncodePictureParallel(xByteBuffer* Buffer, const xPicYUV
         m_HT[2].InitCustom(m_HuffConvTable[2].getHuffSymbols(), m_HuffConvTable[2].getHuffLenCount()); // Chroma DC
         m_HT[3].InitCustom(m_HuffConvTable[3].getHuffSymbols(), m_HuffConvTable[3].getHuffLenCount()); // Chroma AC
 
-        m_EntropyEnc.Init(m_HT);
-        if (m_RestartInterval != 0) {
+        if (m_UseRDOQ && m_DoubleRDOQ) {
+          m_EntropyEst.Init(m_HT);
+        } 
+        else {
+          if (m_RestartInterval != 0) {
             const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
             for (int16 i = 0; i < NumberOfSlices; i++)
             {
-                m_ParallelEntropyEnc[i].Init(m_HT);
+              m_ParallelEntropyEnc[i].Init(m_HT);
             }
+          }
+          else {
+            m_EntropyEnc.Init(m_HT);
+          }
         }
-        if (m_UseRDOQ && m_DoubleRDOQ)
-            m_EntropyEst.Init(m_HT);
     }
 
     //Basic Double RDOQ
@@ -750,7 +758,16 @@ void xAdvancedEncoder::xEncodePictureParallel(xByteBuffer* Buffer, const xPicYUV
         m_HT[2].InitCustom(m_HuffConvTable[2].getHuffSymbols(), m_HuffConvTable[2].getHuffLenCount()); // Chroma DC
         m_HT[3].InitCustom(m_HuffConvTable[3].getHuffSymbols(), m_HuffConvTable[3].getHuffLenCount()); // Chroma AC
 
-        m_EntropyEnc.Init(m_HT);
+        if (m_RestartInterval != 0) {
+          const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
+          for (int16 i = 0; i < NumberOfSlices; i++)
+          {
+            m_ParallelEntropyEnc[i].Init(m_HT);
+          }
+        }
+        else {
+          m_EntropyEnc.Init(m_HT);
+        }
     }
 
     //Modified Double RDOQ
@@ -826,7 +843,16 @@ void xAdvancedEncoder::xEncodePictureParallel(xByteBuffer* Buffer, const xPicYUV
         m_HT[2].InitCustom(m_HuffConvTable[2].getHuffSymbols(), m_HuffConvTable[2].getHuffLenCount()); // Chroma DC
         m_HT[3].InitCustom(m_HuffConvTable[3].getHuffSymbols(), m_HuffConvTable[3].getHuffLenCount()); // Chroma AC
 
-        m_EntropyEnc.Init(m_HT);
+        if (m_RestartInterval != 0) {
+          const int16 NumberOfSlices = (m_NumMCUsInArea + m_RestartInterval - 1) / m_RestartInterval;
+          for (int16 i = 0; i < NumberOfSlices; i++)
+          {
+            m_ParallelEntropyEnc[i].Init(m_HT);
+          }
+        }
+        else {
+          m_EntropyEnc.Init(m_HT);
+        }
     }
 
     if (m_EmitHuffTabs) { xJFIF::WriteDHT(Buffer, m_HT); }
