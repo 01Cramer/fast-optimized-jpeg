@@ -1262,7 +1262,7 @@ int64V4 xAdvancedEncoder::xCalcPicSSDsParallel(const xPicYUV* Tst, const xPicYUV
     for (int32 CmpIdx = 0; CmpIdx < m_NumOfComponents; CmpIdx++)
     {
         eCmp c = (eCmp)CmpIdx;
-        m_ThreadPool->addWaitingTask([this, Tst, Ref, c, SSDs, CmpIdx](int32 /*ThreadIdx*/) {
+        m_ThreadPool->addWaitingTask([this, Tst, Ref, c, &SSDs, CmpIdx](int32 /*ThreadIdx*/) {
             xDistortion::CalcSSDParallel(Tst->getAddr(c), Ref->getAddr(c), Tst->getStride(c), Ref->getStride(c), Tst->getWidth(c), Tst->getHeight(c), SSDs, CmpIdx);
             });
     }

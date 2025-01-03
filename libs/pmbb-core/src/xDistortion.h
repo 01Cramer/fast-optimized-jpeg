@@ -69,7 +69,7 @@ public:
   static inline uint32 CalcSAD        (const uint16* Tst, const uint16* Ref, int32 TstStride, int32 RefStride, int32 Width, int32 Height)                             { return xDistortionSSE::CalcSAD(Tst, Ref, TstStride, RefStride, Width,  Height); }
   static inline uint64 CalcSSD        (const uint16* Tst, const uint16* Ref,                                   int32 Area               )                             { return xDistortionSSE::CalcSSD(Tst, Ref,                       Area          ); }
   static inline uint64 CalcSSD        (const uint16* Tst, const uint16* Ref, int32 TstStride, int32 RefStride, int32 Width, int32 Height)                             { return xDistortionSSE::CalcSSD(Tst, Ref, TstStride, RefStride, Width,  Height); }
-  static inline void   CalcSSDParallel(const uint16* Tst, const uint16* Ref, int32 TstStride, int32 RefStride, int32 Width, int32 Height, int64V4 SSDs, int32 CmpIdx) { return xDistortionSSE::CalcSSDParallel(Tst, Ref, TstStride, RefStride, Width, Height, SSDs, CmpIdx ); }
+  static inline void   CalcSSDParallel(const uint16* Tst, const uint16* Ref, int32 TstStride, int32 RefStride, int32 Width, int32 Height, int64V4 &SSDs, int32 CmpIdx) { return xDistortionSSE::CalcSSDParallel(Tst, Ref, TstStride, RefStride, Width, Height, SSDs, CmpIdx ); }
 
 
 #else //X_CAN_USE_???
