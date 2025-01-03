@@ -76,120 +76,73 @@ void xHuffConvertedTable::initializeTables(const uint8* lengthTable, xJFIF::xHuf
 {
   int32 maxSymbol = (int8)isAC ? 255 : 15;
 
-  std::array<byte, 32> tmpHuffLen = { 0 };
+  //Creating a list of code length counts
+  const int8 maxCodeLength = 32;   // Assumption: the probabilities are large enough to ensure that code lengths greater than 32 bits never occur.                 
+  std::array<byte, maxCodeLength> tmpHuffLenCount = { 0 };     
   for (int32 i = 0; i <= maxSymbol + 1; ++i) {
     int32 length = lengthTable[i];
 
-    if (length > 0 && length <= maxSymbol + 1){
-      tmpHuffLen[length - 1]++;
+    if (length > 0 && length <= maxCodeLength){
+      tmpHuffLenCount[length - 1]++;
     }
   }
 
-  // Procedure for limiting code lengths to 16 bits
+  //Limiting code lengths to 16 bits
   uint8 idx = 31;
   while (idx > 15)
   {
-    if (tmpHuffLen[idx] == 0)
+    if (tmpHuffLenCount[idx] == 0)
     {
       idx--;
       continue;
     }
     uint8  j = idx - 2;
-    while (j > 0 && tmpHuffLen[j] == 0)
+    while (j > 0 && tmpHuffLenCount[j] == 0)
       j--;
-    tmpHuffLen[idx] -= 2;
-    tmpHuffLen[idx - 1]++;
-    tmpHuffLen[j + 1] += 2;
-    tmpHuffLen[j]--;
+    tmpHuffLenCount[idx] -= 2;
+    tmpHuffLenCount[idx - 1]++;
+    tmpHuffLenCount[j + 1] += 2;
+    tmpHuffLenCount[j]--;
   }
-  while (idx > 0 && tmpHuffLen[idx] == 0)
+  while (idx > 0 && tmpHuffLenCount[idx] == 0)
     idx--;
 
-  tmpHuffLen[idx]--;
+  tmpHuffLenCount[idx]--;
 
+  std::copy(tmpHuffLenCount.begin(), tmpHuffLenCount.begin() + 16, m_HuffLenCount.begin());
 
-  std::copy(tmpHuffLen.begin(), tmpHuffLen.begin() + 16, m_HuffLen.begin());
-
-
-  int32 NumLengths = 0;
-
-  for (int32 i = 0; i < m_HuffLen.size(); ++i) {
-    NumLengths += m_HuffLen[i];
-    //fmt::print("m_HuffLen[{}] = {}\n", i, m_HuffLen[i]);
+  //Creating a list of symbol values
+  int32 NumCodes = 0;
+  for (int32 i = 0; i < m_HuffLenCount.size(); ++i) {
+    NumCodes += m_HuffLenCount[i];
   }
 
-  //for (int32 i = 0; i < tmpHuffLen.size(); ++i) {
-  //  fmt::print("tmpHuffLen[{}] = {}\n", i, tmpHuffLen[i]);
-  //}
+  std::vector<std::pair<uint16, uint16>> valueIndexPairs(maxSymbol + 1);
 
-  if (!(int8)isAC) {  
-
-    std::vector<std::pair<uint16, uint16>> valueIndexPairs(16);
-
-    for (uint16 i = 0; i < 16; ++i) {
-      valueIndexPairs[i] = { lengthTable[i], i };
-    }
-
-    std::sort(valueIndexPairs.begin(), valueIndexPairs.end(),
-      [](const std::pair<uint16_t, uint16>& a, const std::pair<uint16_t, uint16>& b) {
-        if (a.first == 0 && b.first != 0) {
-          return false;
-        }
-        else if (a.first != 0 && b.first == 0) {
-          return true;
-        }
-        else {
-          return a.first < b.first; // standard comparison for non-zero values
-        }
-      });
-
-    uint16 count = 0;
-    for (const auto& pair : valueIndexPairs) {
-      if (count >= NumLengths) {
-        break;
-      }
-      m_HuffCode.push_back(static_cast<byte>(pair.second));
-      ++count;
-    }
-
-    //for (int32 i = 0; i < m_HuffCode.size(); ++i) {
-    //  fmt::print("m_HuffCode[{}] = {:#04X}\n", i, m_HuffCode[i]);
-    //}
+  for (uint16 i = 0; i < maxSymbol + 1; ++i) {
+    valueIndexPairs[i] = { lengthTable[i], i };
   }
-  else {
-    std::vector<std::pair<uint16, uint16>> valueIndexPairs(256);
 
-    for (uint16 i = 0; i < 256; ++i) {
-      valueIndexPairs[i] = { lengthTable[i], i };
-    }
-
-    std::sort(valueIndexPairs.begin(), valueIndexPairs.end(),
-      [](const std::pair<uint16_t, uint16>& a, const std::pair<uint16_t, uint16>& b) {
-        if (a.first == 0 && b.first != 0) {
-          return false; 
-        }
-        else if (a.first != 0 && b.first == 0) {
-          return true; 
-        }
-        else {
-          return a.first < b.first; // standard comparison for non-zero values
-        }
-      });
-
-
-    uint16 count = 0;
-    for (const auto& pair : valueIndexPairs) {
-      if (count >= NumLengths) {
-        break; 
+  std::sort(valueIndexPairs.begin(), valueIndexPairs.end(),
+    [](const std::pair<uint16_t, uint16>& a, const std::pair<uint16_t, uint16>& b) {
+      if (a.first == 0 && b.first != 0) {
+        return false;
       }
-      m_HuffCode.push_back(static_cast<byte>(pair.second));
-      ++count; 
+      else if (a.first != 0 && b.first == 0) {
+        return true;
+      }
+      else {
+        return a.first < b.first; // standard comparison for non-zero values
+      }
+    });
+
+  uint16 count = 0;
+  for (const auto& pair : valueIndexPairs) {
+    if (count >= NumCodes) {
+      break;
     }
-
-   /* for (int32 i = 0; i < m_HuffCode.size(); ++i) {
-      fmt::print("m_HuffCode[{}] = {:#04X}\n", i, m_HuffCode[i]);
-    }*/
-
+    m_HuffSymbols.push_back(static_cast<byte>(pair.second));
+    ++count;
   }
 }
 
@@ -317,13 +270,9 @@ bool xHuffDecoder::xInitTables(const xJFIF::xHuffTable& HuffTable)
 //=====================================================================================================================================================================================
 void xHuffGeneratedTable::zeroTables() {
   std::memset(m_HuffLenLumaDC, 0, sizeof(m_HuffLenLumaDC));
-  //std::memset(m_HuffCodeLumaDC, 0, sizeof(m_HuffCodeLumaDC));
   std::memset(m_HuffLenLumaAC, 0, sizeof(m_HuffLenLumaAC));
-  //std::memset(m_HuffCodeLumaAC, 0, sizeof(m_HuffCodeLumaAC));
   std::memset(m_HuffLenChromaDC, 0, sizeof(m_HuffLenChromaDC));
-  //std::memset(m_HuffCodeChromaDC, 0, sizeof(m_HuffCodeChromaDC));
   std::memset(m_HuffLenChromaAC, 0, sizeof(m_HuffLenChromaAC));
-  //std::memset(m_HuffCodeChromaAC, 0, sizeof(m_HuffCodeChromaAC));
 }
 
 void xHuffGeneratedTable::findHuffmanCodeSizes(HuffmanNode* node, uint8 length, uint8* lengths) {
@@ -340,7 +289,7 @@ void xHuffGeneratedTable::findHuffmanCodeSizes(HuffmanNode* node, uint8 length, 
 
 void xHuffGeneratedTable::buildHuffmanTree(const uint32* symbolCounts, int32 size, uint8 huffClass, uint8 cmp) {
   using NodePtr = HuffmanNode*;
-  auto compare = [](const NodePtr& lhs, const NodePtr& rhs) {   // Comparison functor for pointers to HuffmanNode
+  auto compare = [](const NodePtr& lhs, const NodePtr& rhs) {   
     if (lhs->frequency == rhs->frequency) {
       return lhs->symbol < rhs->symbol; // Choose the node with the larger `i` (symbol) when frequencies are equal
     }
@@ -409,23 +358,11 @@ void xHuffGeneratedTable::PrintHuffmanLenTables() const {
   }
   fmt::print("\n");
 
-  //fmt::print("Luma DC Codes (hex):\n");
-  //for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsDC; ++i) {
-  //  fmt::print("{:04X} ", m_HuffCodeLumaDC[i]);
-  //}
-  //fmt::print("\n");
-
   fmt::print("Chroma DC Lengths:\n");
   for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsDC + 1; ++i) {
     fmt::print("{} ", m_HuffLenChromaDC[i]);
   }
   fmt::print("\n");
-
-  //fmt::print("Chroma DC Codes (hex):\n");
-  //for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsDC; ++i) {
-  //  fmt::print("{:04X} ", m_HuffCodeChromaDC[i]);
-  //}
-  //fmt::print("\n");
 
   fmt::print("Luma AC Lengths:\n");
   for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1; ++i) {
@@ -436,15 +373,6 @@ void xHuffGeneratedTable::PrintHuffmanLenTables() const {
   }
   fmt::print("\n");
 
-  //fmt::print("Luma AC Codes (hex):\n");
-  //for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC; ++i) {
-  //  fmt::print("{:04X} ", m_HuffCodeLumaAC[i]);
-  //  if ((i + 1) % 16 == 0) {
-  //    fmt::print("\n");
-  //  }
-  //}
-  //fmt::print("\n");
-
   fmt::print("Chroma AC Lengths:\n");
   for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1; ++i) {
     fmt::print("{:4} ", m_HuffLenChromaAC[i]);
@@ -454,14 +382,6 @@ void xHuffGeneratedTable::PrintHuffmanLenTables() const {
   }
   fmt::print("\n");
 
-  //fmt::print("Chroma AC Codes (hex):\n");
-  //for (size_t i = 0; i < xJPEG_Constants::c_MaxNumCodeSymbolsAC; ++i) {
-  //  fmt::print("{:04X} ", m_HuffCodeChromaAC[i]);
-  //  if ((i + 1) % 16 == 0) {
-  //    fmt::print("\n");
-  //  }
-  //}
-  //fmt::print("\n");
 }
 
 //=====================================================================================================================================================================================

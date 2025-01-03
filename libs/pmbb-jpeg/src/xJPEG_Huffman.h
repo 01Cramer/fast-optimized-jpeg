@@ -27,20 +27,20 @@ protected:
 
 class xHuffConvertedTable {
 private:
-  xJFIF::tByteV m_HuffCode;
-  xJFIF::xHuffTable::tCodeL m_HuffLen = {0};
+  xJFIF::tByteV m_HuffSymbols;
+  xJFIF::xHuffTable::tCodeL m_HuffLenCount = {0};
 
 public:
   void initializeTables(const uint8* lengthTable, xJFIF::xHuffTable::eHuffClass isAC); 
   void clearTables() {
-    m_HuffCode.clear();
-    m_HuffLen.fill(0);
+    m_HuffSymbols.clear();
+    m_HuffLenCount.fill(0);
   }
-  const xJFIF::tByteV& getHuffCode() const {
-    return m_HuffCode;
+  const xJFIF::tByteV& getHuffSymbols() const {
+    return m_HuffSymbols;
   }
-  const xJFIF::xHuffTable::tCodeL& getHuffLen() const {
-    return m_HuffLen;
+  const xJFIF::xHuffTable::tCodeL& getHuffLenCount() const {
+    return m_HuffLenCount;
   }
 };
 
@@ -280,13 +280,9 @@ struct HuffmanNode {
 class xHuffGeneratedTable {
 private:
   uint8  m_HuffLenLumaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC + 1];
-  //uint32 m_HuffCodeLumaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
   uint8  m_HuffLenLumaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1];
-  //uint32 m_HuffCodeLumaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC];
   uint8  m_HuffLenChromaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC + 1];
-  //uint32 m_HuffCodeChromaDC[xJPEG_Constants::c_MaxNumCodeSymbolsDC];
   uint8  m_HuffLenChromaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC + 1];
-  //uint32 m_HuffCodeChromaAC[xJPEG_Constants::c_MaxNumCodeSymbolsAC];
 
   HuffmanNode* m_Root = nullptr;
 
