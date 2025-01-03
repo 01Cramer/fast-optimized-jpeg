@@ -508,7 +508,7 @@ void xAppJPEG::cvtRGBtoYCbCr(int32 /**/)
       m_PicOrg444->getStride(eCmp::LM), m_PicOrgRGB->getStride(), m_PicOrg444->getWidth(eCmp::LM), m_PicOrg444->getHeight(eCmp::LM),
       m_PicOrg444->getBitDepth(), eClrSpcLC::BT601);
 
-    m_PicOrg4XX->swapBuffer(m_PicOrg444, eCmp::LM);
+     xPixelOps::Copy(m_PicOrg4XX->getAddr(eCmp::LM), m_PicOrg444->getAddr(eCmp::LM), m_PicOrg4XX->getStride(eCmp::LM), m_PicOrg444->getStride(eCmp::LM), m_PicOrg4XX->getWidth(eCmp::LM), m_PicOrg4XX->getHeight(eCmp::LM));
 
     if(m_ChromaFormat == eCrF::CF422)
     {
@@ -544,7 +544,7 @@ void xAppJPEG::cvtYCbCrToRGB(int32 /**/)
       xPixelOps::UpsampleHV(m_PicRec444->getAddr(eCmp::CR), m_PicRec4XX->getAddr(eCmp::CR), m_PicRec444->getStride(eCmp::CR), m_PicRec4XX->getStride(eCmp::CR), m_PicRec444->getWidth(eCmp::CR), m_PicRec444->getHeight(eCmp::CR));
     }
 
-    m_PicRec4XX->swapBuffer(m_PicRec444, eCmp::LM);
+    xPixelOps::Copy(m_PicRec444->getAddr(eCmp::LM), m_PicRec4XX->getAddr(eCmp::LM), m_PicRec444->getStride(eCmp::LM), m_PicRec4XX->getStride(eCmp::LM), m_PicRec4XX->getWidth(eCmp::LM), m_PicRec4XX->getHeight(eCmp::LM));
 
     xColorSpace::ConvertYCbCr2RGB(m_PicRecRGB->getAddr(eCmp::R), m_PicRecRGB->getAddr(eCmp::G), m_PicRecRGB->getAddr(eCmp::B),
       m_PicRec444->getAddr(eCmp::LM), m_PicRec444->getAddr(eCmp::CB), m_PicRec444->getAddr(eCmp::CR),

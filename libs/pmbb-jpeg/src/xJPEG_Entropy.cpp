@@ -146,6 +146,11 @@ void xEntropyEncoder::CountSymbolStart()
   std::memset(m_SymbolCountDC, 0, sizeof(m_SymbolCountDC));
   std::memset(m_SymbolCountAC, 0, sizeof(m_SymbolCountAC));
 }
+void xEntropyEncoder::CountSymbolStartRI()
+{
+  std::memset(m_SymbolCountDC, 0, sizeof(m_SymbolCountDC));
+  std::memset(m_SymbolCountAC, 0, sizeof(m_SymbolCountAC));
+}
 void xEntropyEncoder::FinishSlice()
 {
   m_Bitstream.writeAlign(1);

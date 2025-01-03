@@ -148,10 +148,10 @@ bool xPicYUV::swapBuffer(uint16*& Buffer, eCmp CmpId)
 }
 bool xPicYUV::swapBuffer(xPicYUV* TheOther, eCmp CmpId)
 {
-  assert(TheOther != nullptr); if(TheOther==nullptr || !isCompatible(TheOther)) { return false; }
+  assert(TheOther != nullptr); //if(TheOther==nullptr || !isCompatible(TheOther)) { return false; }
   std::swap(this->m_Buffer[(int32)CmpId], TheOther->m_Buffer[(int32)CmpId]);
-  this    ->m_Buffer[(int32)CmpId] = this    ->m_Buffer[(int32)CmpId] + (this    ->m_Margin * this    ->m_Stride[(int32)CmpId]) + this    ->m_Margin;
-  TheOther->m_Buffer[(int32)CmpId] = TheOther->m_Buffer[(int32)CmpId] + (TheOther->m_Margin * TheOther->m_Stride[(int32)CmpId]) + TheOther->m_Margin;
+  this    ->m_Origin[(int32)CmpId] = this    ->m_Buffer[(int32)CmpId] + (this    ->m_Margin * this    ->m_Stride[(int32)CmpId]) + this    ->m_Margin;
+  TheOther->m_Origin[(int32)CmpId] = TheOther->m_Buffer[(int32)CmpId] + (TheOther->m_Margin * TheOther->m_Stride[(int32)CmpId]) + TheOther->m_Margin;
   return true;
 }
 bool xPicYUV::swapBuffers(xPicYUV* TheOther)
