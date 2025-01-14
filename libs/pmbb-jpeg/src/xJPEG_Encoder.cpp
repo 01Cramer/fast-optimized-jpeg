@@ -1147,7 +1147,7 @@ int64V4 xAdvancedEncoder::xHuffEstPicParallel(const int16* CoeffsScanV[])
     {
         const int16 NumberOfMCUPerSlice = m_NumMCUsInArea / m_ThreadPool->getNumThreads();
         const int16 NumberOfSlices = (m_NumMCUsInArea + NumberOfMCUPerSlice - 1) / NumberOfMCUPerSlice;
-        for (int i = 0; i < m_NumberOfSlices; i++) // Restart m_EstNumBitsSlice
+        for (int i = 0; i < NumberOfSlices; i++) // Restart m_EstNumBitsSlice
         {
             m_EstNumBitsSlice[i].setZero();
         }
