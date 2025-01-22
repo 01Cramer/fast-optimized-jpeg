@@ -464,7 +464,7 @@ int32 xEntropyEstimator::EstimateBlockParallelStateless(const int16* ScanCoeff, 
 {
     //DC coefficient
     int32 DC = ScanCoeff[0];
-    int32 DeltaDC = 0;
+    int32 DeltaDC = DC;
     if(BlockIdx != 0) { DeltaDC = DC - *(ScanCoeff - 64); }
 
     return xEstimateBlockCommon(ScanCoeff, DeltaDC, HuffTableIdDC, HuffTableIdAC);
