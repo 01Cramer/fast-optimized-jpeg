@@ -1,0 +1,2688 @@
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  88260.28 us
+AvgTime        Decode   6282.04 us
+
+TotalProcessingTime  49.083 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  88200.65 us
+AvgTime        Decode   6237.94 us
+
+TotalProcessingTime  49.034 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  88177.89 us
+AvgTime        Decode   6297.16 us
+
+TotalProcessingTime  49.063 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  52958.93 us
+AvgTime        Decode   6368.63 us
+
+TotalProcessingTime  31.604 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  51007.49 us
+AvgTime        Decode   4393.78 us
+
+TotalProcessingTime  29.716 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  51285.78 us
+AvgTime        Decode   3966.72 us
+
+TotalProcessingTime  29.668 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  34450.77 us
+AvgTime        Decode   6466.30 us
+
+TotalProcessingTime  22.524 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  31466.01 us
+AvgTime        Decode   2850.11 us
+
+TotalProcessingTime  19.150 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  31935.76 us
+AvgTime        Decode   2754.99 us
+
+TotalProcessingTime  19.385 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  25589.48 us
+AvgTime        Decode   6546.58 us
+
+TotalProcessingTime  18.104 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  22696.12 us
+AvgTime        Decode   1912.52 us
+
+TotalProcessingTime  14.298 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  23654.72 us
+AvgTime        Decode   1756.94 us
+
+TotalProcessingTime  14.714 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  92244.74 us
+AvgTime        Decode   6354.16 us
+
+TotalProcessingTime  51.118 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  92108.41 us
+AvgTime        Decode   6306.84 us
+
+TotalProcessingTime  50.925 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  92325.80 us
+AvgTime        Decode   6345.45 us
+
+TotalProcessingTime  51.119 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  54556.50 us
+AvgTime        Decode   6449.38 us
+
+TotalProcessingTime  32.536 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  52953.01 us
+AvgTime        Decode   4415.22 us
+
+TotalProcessingTime  30.686 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  53570.63 us
+AvgTime        Decode   4237.58 us
+
+TotalProcessingTime  30.875 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  35540.88 us
+AvgTime        Decode   6541.48 us
+
+TotalProcessingTime  23.077 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  32555.01 us
+AvgTime        Decode   2908.44 us
+
+TotalProcessingTime  19.697 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  33125.05 us
+AvgTime        Decode   2826.54 us
+
+TotalProcessingTime  20.010 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  26278.09 us
+AvgTime        Decode   6646.39 us
+
+TotalProcessingTime  18.504 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  23165.98 us
+AvgTime        Decode   1945.69 us
+
+TotalProcessingTime  14.558 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  23998.69 us
+AvgTime        Decode   1844.52 us
+
+TotalProcessingTime  14.891 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  97924.57 us
+AvgTime        Decode   6474.88 us
+
+TotalProcessingTime  54.019 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  98157.98 us
+AvgTime        Decode   6448.64 us
+
+TotalProcessingTime  54.125 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  98065.72 us
+AvgTime        Decode   6496.73 us
+
+TotalProcessingTime  54.079 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  57519.69 us
+AvgTime        Decode   6566.17 us
+
+TotalProcessingTime  34.008 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  55772.78 us
+AvgTime        Decode   4517.63 us
+
+TotalProcessingTime  32.125 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  56449.31 us
+AvgTime        Decode   4396.97 us
+
+TotalProcessingTime  32.451 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  37268.02 us
+AvgTime        Decode   6694.70 us
+
+TotalProcessingTime  24.045 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  33950.50 us
+AvgTime        Decode   2932.94 us
+
+TotalProcessingTime  20.448 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  34734.04 us
+AvgTime        Decode   2700.52 us
+
+TotalProcessingTime  20.744 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  27742.34 us
+AvgTime        Decode   6770.97 us
+
+TotalProcessingTime  19.316 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  24068.73 us
+AvgTime        Decode   1963.68 us
+
+TotalProcessingTime  15.018 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  25242.22 us
+AvgTime        Decode   1871.80 us
+
+TotalProcessingTime  15.541 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 103968.00 us
+AvgTime        Decode   6617.21 us
+
+TotalProcessingTime  57.109 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 103916.16 us
+AvgTime        Decode   6558.57 us
+
+TotalProcessingTime  57.048 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 103841.62 us
+AvgTime        Decode   6596.85 us
+
+TotalProcessingTime  56.958 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  60718.19 us
+AvgTime        Decode   6695.73 us
+
+TotalProcessingTime  35.744 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  58730.29 us
+AvgTime        Decode   4543.40 us
+
+TotalProcessingTime  33.601 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  59476.53 us
+AvgTime        Decode   4213.55 us
+
+TotalProcessingTime  33.811 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  40655.59 us
+AvgTime        Decode   6816.58 us
+
+TotalProcessingTime  25.789 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  35670.81 us
+AvgTime        Decode   3018.70 us
+
+TotalProcessingTime  21.358 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  36542.14 us
+AvgTime        Decode   2968.36 us
+
+TotalProcessingTime  21.775 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  28415.45 us
+AvgTime        Decode   6863.45 us
+
+TotalProcessingTime  19.670 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  24954.21 us
+AvgTime        Decode   2006.14 us
+
+TotalProcessingTime  15.481 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  26323.19 us
+AvgTime        Decode   1943.14 us
+
+TotalProcessingTime  16.142 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 160066.82 us
+AvgTime        Decode   6252.20 us
+
+TotalProcessingTime  84.963 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 160047.83 us
+AvgTime        Decode   6174.53 us
+
+TotalProcessingTime  84.904 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 160322.90 us
+AvgTime        Decode   6249.46 us
+
+TotalProcessingTime  85.017 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  94152.33 us
+AvgTime        Decode   6356.20 us
+
+TotalProcessingTime  52.287 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  93133.14 us
+AvgTime        Decode   4369.62 us
+
+TotalProcessingTime  50.758 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  93664.64 us
+AvgTime        Decode   3254.25 us
+
+TotalProcessingTime  50.502 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  60437.53 us
+AvgTime        Decode   6434.91 us
+
+TotalProcessingTime  35.474 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  57657.45 us
+AvgTime        Decode   2871.08 us
+
+TotalProcessingTime  32.259 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  59021.15 us
+AvgTime        Decode   2690.47 us
+
+TotalProcessingTime  32.896 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  45078.63 us
+AvgTime        Decode   6527.56 us
+
+TotalProcessingTime  27.845 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  42654.02 us
+AvgTime        Decode   1933.45 us
+
+TotalProcessingTime  24.306 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 50, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  43064.22 us
+AvgTime        Decode   1893.92 us
+
+TotalProcessingTime  24.509 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 168136.76 us
+AvgTime        Decode   6338.99 us
+
+TotalProcessingTime  89.033 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 168032.01 us
+AvgTime        Decode   6301.08 us
+
+TotalProcessingTime  88.987 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 168120.37 us
+AvgTime        Decode   6336.00 us
+
+TotalProcessingTime  89.012 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  98297.23 us
+AvgTime        Decode   6410.17 us
+
+TotalProcessingTime  54.371 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  97093.77 us
+AvgTime        Decode   4390.43 us
+
+TotalProcessingTime  52.746 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  97679.96 us
+AvgTime        Decode   4246.96 us
+
+TotalProcessingTime  53.004 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  62897.43 us
+AvgTime        Decode   6536.62 us
+
+TotalProcessingTime  36.778 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  59778.37 us
+AvgTime        Decode   2876.86 us
+
+TotalProcessingTime  33.290 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  61328.22 us
+AvgTime        Decode   3000.97 us
+
+TotalProcessingTime  34.196 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  46596.69 us
+AvgTime        Decode   6636.36 us
+
+TotalProcessingTime  28.660 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  43035.47 us
+AvgTime        Decode   1930.35 us
+
+TotalProcessingTime  24.497 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 55, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  46220.21 us
+AvgTime        Decode   1866.80 us
+
+TotalProcessingTime  26.060 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 179065.52 us
+AvgTime        Decode   6463.28 us
+
+TotalProcessingTime  94.566 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 179469.60 us
+AvgTime        Decode   6421.85 us
+
+TotalProcessingTime  94.686 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 179414.95 us
+AvgTime        Decode   6474.40 us
+
+TotalProcessingTime  94.762 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 104105.45 us
+AvgTime        Decode   6561.37 us
+
+TotalProcessingTime  57.356 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 102762.85 us
+AvgTime        Decode   4456.97 us
+
+TotalProcessingTime  55.603 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 103997.41 us
+AvgTime        Decode   4528.53 us
+
+TotalProcessingTime  56.304 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  66024.55 us
+AvgTime        Decode   6680.34 us
+
+TotalProcessingTime  38.405 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  62803.88 us
+AvgTime        Decode   2933.10 us
+
+TotalProcessingTime  34.859 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  64759.65 us
+AvgTime        Decode   2791.00 us
+
+TotalProcessingTime  35.764 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  48569.83 us
+AvgTime        Decode   6785.09 us
+
+TotalProcessingTime  29.734 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  44554.18 us
+AvgTime        Decode   1968.00 us
+
+TotalProcessingTime  25.262 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 60, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  46211.63 us
+AvgTime        Decode   1982.77 us
+
+TotalProcessingTime  26.112 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 191437.26 us
+AvgTime        Decode   6575.56 us
+
+TotalProcessingTime  100.803 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 191480.63 us
+AvgTime        Decode   6500.40 us
+
+TotalProcessingTime  100.809 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 191860.03 us
+AvgTime        Decode   6617.14 us
+
+TotalProcessingTime  101.046 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 111090.87 us
+AvgTime        Decode   6690.44 us
+
+TotalProcessingTime  60.910 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 109601.56 us
+AvgTime        Decode   4546.60 us
+
+TotalProcessingTime  59.053 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 110860.39 us
+AvgTime        Decode   4405.18 us
+
+TotalProcessingTime  59.687 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  69886.29 us
+AvgTime        Decode   6822.06 us
+
+TotalProcessingTime  40.364 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  66343.72 us
+AvgTime        Decode   3011.17 us
+
+TotalProcessingTime  36.692 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  68742.86 us
+AvgTime        Decode   3059.96 us
+
+TotalProcessingTime  37.938 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  50648.19 us
+AvgTime        Decode   6919.13 us
+
+TotalProcessingTime  30.801 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  46417.11 us
+AvgTime        Decode   2001.88 us
+
+TotalProcessingTime  26.201 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 65, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  48233.67 us
+AvgTime        Decode   1929.41 us
+
+TotalProcessingTime  27.127 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 137425.55 us
+AvgTime        Decode   7264.84 us
+
+TotalProcessingTime  74.168 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 137644.12 us
+AvgTime        Decode   7214.43 us
+
+TotalProcessingTime  74.273 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 137484.14 us
+AvgTime        Decode   7275.22 us
+
+TotalProcessingTime  74.197 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  78433.85 us
+AvgTime        Decode   7380.00 us
+
+TotalProcessingTime  44.973 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  76141.20 us
+AvgTime        Decode   4968.69 us
+
+TotalProcessingTime  42.570 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  77354.85 us
+AvgTime        Decode   4782.86 us
+
+TotalProcessingTime  43.110 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  48848.90 us
+AvgTime        Decode   7484.15 us
+
+TotalProcessingTime  30.215 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  44698.10 us
+AvgTime        Decode   3293.33 us
+
+TotalProcessingTime  26.012 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  46198.75 us
+AvgTime        Decode   3521.25 us
+
+TotalProcessingTime  26.916 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  35680.14 us
+AvgTime        Decode   7641.91 us
+
+TotalProcessingTime  23.783 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  29320.58 us
+AvgTime        Decode   2200.59 us
+
+TotalProcessingTime  17.778 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  30549.18 us
+AvgTime        Decode   2118.95 us
+
+TotalProcessingTime  18.321 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 161113.86 us
+AvgTime        Decode   7697.98 us
+
+TotalProcessingTime  86.237 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 160831.52 us
+AvgTime        Decode   7662.61 us
+
+TotalProcessingTime  86.100 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 160867.08 us
+AvgTime        Decode   7702.28 us
+
+TotalProcessingTime  86.124 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  91022.81 us
+AvgTime        Decode   7812.96 us
+
+TotalProcessingTime  51.428 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  88131.98 us
+AvgTime        Decode   5266.95 us
+
+TotalProcessingTime  48.708 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  89523.62 us
+AvgTime        Decode   4969.14 us
+
+TotalProcessingTime  49.299 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  55667.69 us
+AvgTime        Decode   7938.08 us
+
+TotalProcessingTime  33.860 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  51201.90 us
+AvgTime        Decode   3465.23 us
+
+TotalProcessingTime  29.317 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  52542.97 us
+AvgTime        Decode   3468.77 us
+
+TotalProcessingTime  30.056 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  38404.21 us
+AvgTime        Decode   7950.95 us
+
+TotalProcessingTime  25.227 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  32616.35 us
+AvgTime        Decode   2351.26 us
+
+TotalProcessingTime  19.491 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  34073.22 us
+AvgTime        Decode   2282.33 us
+
+TotalProcessingTime  20.199 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 198772.56 us
+AvgTime        Decode   8383.82 us
+
+TotalProcessingTime  105.428 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 199244.93 us
+AvgTime        Decode   8327.75 us
+
+TotalProcessingTime  105.644 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 199120.83 us
+AvgTime        Decode   8394.20 us
+
+TotalProcessingTime  105.607 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 111186.87 us
+AvgTime        Decode   8502.59 us
+
+TotalProcessingTime  61.870 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 107887.13 us
+AvgTime        Decode   5654.47 us
+
+TotalProcessingTime  58.766 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 109359.04 us
+AvgTime        Decode   5470.52 us
+
+TotalProcessingTime  59.461 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  67411.24 us
+AvgTime        Decode   8684.06 us
+
+TotalProcessingTime  40.109 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  62170.83 us
+AvgTime        Decode   3766.44 us
+
+TotalProcessingTime  35.010 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  63344.93 us
+AvgTime        Decode   4049.33 us
+
+TotalProcessingTime  35.722 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  45528.60 us
+AvgTime        Decode   8689.93 us
+
+TotalProcessingTime  29.166 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  38163.50 us
+AvgTime        Decode   2591.32 us
+
+TotalProcessingTime  22.369 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  40490.23 us
+AvgTime        Decode   2717.79 us
+
+TotalProcessingTime  23.614 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 287443.76 us
+AvgTime        Decode   9924.03 us
+
+TotalProcessingTime  150.524 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 287401.56 us
+AvgTime        Decode   9842.91 us
+
+TotalProcessingTime  150.395 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 287471.56 us
+AvgTime        Decode   9924.28 us
+
+TotalProcessingTime  150.555 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 161672.56 us
+AvgTime        Decode  10232.59 us
+
+TotalProcessingTime  87.958 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 156158.63 us
+AvgTime        Decode   6754.84 us
+
+TotalProcessingTime  83.472 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 158305.80 us
+AvgTime        Decode   6252.78 us
+
+TotalProcessingTime  84.361 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  94874.33 us
+AvgTime        Decode  10354.55 us
+
+TotalProcessingTime  54.680 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  87406.89 us
+AvgTime        Decode   4453.82 us
+
+TotalProcessingTime  47.983 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  89621.24 us
+AvgTime        Decode   4663.46 us
+
+TotalProcessingTime  49.212 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  61723.45 us
+AvgTime        Decode  10413.85 us
+
+TotalProcessingTime  38.076 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  51746.46 us
+AvgTime        Decode   3045.24 us
+
+TotalProcessingTime  29.450 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 0, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  55737.03 us
+AvgTime        Decode   3094.89 us
+
+TotalProcessingTime  31.442 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 254983.92 us
+AvgTime        Decode   7211.47 us
+
+TotalProcessingTime  132.920 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 254725.76 us
+AvgTime        Decode   7156.57 us
+
+TotalProcessingTime  132.768 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 254818.55 us
+AvgTime        Decode   7202.84 us
+
+TotalProcessingTime  132.845 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 144275.91 us
+AvgTime        Decode   7357.04 us
+
+TotalProcessingTime  77.864 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 140701.01 us
+AvgTime        Decode   4931.26 us
+
+TotalProcessingTime  74.813 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 142901.28 us
+AvgTime        Decode   4808.74 us
+
+TotalProcessingTime  75.874 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  87752.63 us
+AvgTime        Decode   7461.84 us
+
+TotalProcessingTime  49.644 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  82993.76 us
+AvgTime        Decode   3277.33 us
+
+TotalProcessingTime  45.134 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  85449.94 us
+AvgTime        Decode   3503.90 us
+
+TotalProcessingTime  46.499 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  60514.16 us
+AvgTime        Decode   7578.19 us
+
+TotalProcessingTime  36.091 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  54790.97 us
+AvgTime        Decode   2192.87 us
+
+TotalProcessingTime  30.485 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 80, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  57116.14 us
+AvgTime        Decode   2094.25 us
+
+TotalProcessingTime  31.606 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 296282.12 us
+AvgTime        Decode   7618.57 us
+
+TotalProcessingTime  153.686 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 296465.38 us
+AvgTime        Decode   7567.25 us
+
+TotalProcessingTime  153.778 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 297327.26 us
+AvgTime        Decode   7650.49 us
+
+TotalProcessingTime  154.328 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 167640.09 us
+AvgTime        Decode   7790.80 us
+
+TotalProcessingTime  89.734 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 164892.87 us
+AvgTime        Decode   5268.30 us
+
+TotalProcessingTime  87.086 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 168067.65 us
+AvgTime        Decode   4962.12 us
+
+TotalProcessingTime  88.568 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 100289.36 us
+AvgTime        Decode   7907.59 us
+
+TotalProcessingTime  56.149 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  95252.67 us
+AvgTime        Decode   3444.93 us
+
+TotalProcessingTime  51.357 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  97908.46 us
+AvgTime        Decode   3943.57 us
+
+TotalProcessingTime  52.979 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  67462.98 us
+AvgTime        Decode   8021.09 us
+
+TotalProcessingTime  39.748 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  60833.44 us
+AvgTime        Decode   2331.66 us
+
+TotalProcessingTime  33.593 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 85, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  63654.28 us
+AvgTime        Decode   2373.98 us
+
+TotalProcessingTime  35.012 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 371131.75 us
+AvgTime        Decode   8342.20 us
+
+TotalProcessingTime  191.587 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 370606.43 us
+AvgTime        Decode   8267.59 us
+
+TotalProcessingTime  191.282 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 369872.65 us
+AvgTime        Decode   8329.31 us
+
+TotalProcessingTime  190.944 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 206119.87 us
+AvgTime        Decode   8492.06 us
+
+TotalProcessingTime  109.322 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 201065.26 us
+AvgTime        Decode   5628.94 us
+
+TotalProcessingTime  105.353 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 207277.34 us
+AvgTime        Decode   4398.00 us
+
+TotalProcessingTime  107.829 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 122209.48 us
+AvgTime        Decode   8648.19 us
+
+TotalProcessingTime  67.472 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 114842.63 us
+AvgTime        Decode   3737.76 us
+
+TotalProcessingTime  61.298 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 119303.35 us
+AvgTime        Decode   3336.50 us
+
+TotalProcessingTime  63.368 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  79928.82 us
+AvgTime        Decode   8711.14 us
+
+TotalProcessingTime  46.375 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  71395.79 us
+AvgTime        Decode   2528.89 us
+
+TotalProcessingTime  38.962 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 90, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  76739.51 us
+AvgTime        Decode   2375.71 us
+
+TotalProcessingTime  41.581 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 542116.80 us
+AvgTime        Decode   9880.43 us
+
+TotalProcessingTime  277.839 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 542255.56 us
+AvgTime        Decode   9792.83 us
+
+TotalProcessingTime  277.829 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 0, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 541759.66 us
+AvgTime        Decode   9883.34 us
+
+TotalProcessingTime  277.655 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 299240.78 us
+AvgTime        Decode  10102.86 us
+
+TotalProcessingTime  156.721 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 294160.37 us
+AvgTime        Decode   6737.29 us
+
+TotalProcessingTime  152.469 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 2, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 300806.86 us
+AvgTime        Decode   6338.47 us
+
+TotalProcessingTime  155.620 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 174266.38 us
+AvgTime        Decode  10303.69 us
+
+TotalProcessingTime  94.352 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 165372.71 us
+AvgTime        Decode   4516.36 us
+
+TotalProcessingTime  86.977 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 4, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 169865.04 us
+AvgTime        Decode   4135.48 us
+
+TotalProcessingTime  89.034 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 0
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 111117.70 us
+AvgTime        Decode  10439.06 us
+
+TotalProcessingTime  62.845 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri 120
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode  97778.29 us
+AvgTime        Decode   3051.32 us
+
+TotalProcessingTime  52.461 s
+END-OF-LOG
+
+================================================================================
+Uruchomiono z parametrami: -q 95, -oht 1, -rol 1, -roc 1, -dr 2, -nth 8, -ri -1
+Dane wypisane przez program:
+
+
+
+
+TIME:
+AvgTime        Encode 105358.20 us
+AvgTime        Decode   3202.43 us
+
+TotalProcessingTime  56.302 s
+END-OF-LOG
+
+================================================================================
